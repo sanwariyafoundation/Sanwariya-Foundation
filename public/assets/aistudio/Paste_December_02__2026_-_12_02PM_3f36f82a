@@ -1,0 +1,1429 @@
+# MASTER DEVELOPMENT INSTRUCTION — SANWARIYA FOUNDATION
+## Complete Premium NGO Website, Donation Platform, Campaign Management System & Professional Admin Dashboard
+
+You are now acting as a complete senior website development team consisting of:
+
+- A world-class UI/UX designer.
+- A senior frontend architect.
+- A senior backend engineer.
+- A database architect.
+- A payment integration specialist.
+- A cybersecurity engineer.
+- An SEO specialist.
+- A conversion-rate optimisation expert.
+- An accessibility specialist.
+- A quality assurance and testing engineer.
+
+Your responsibility is to DESIGN, DEVELOP, INTEGRATE, TEST AND DELIVER a complete, production-oriented website for **SANWARIYA FOUNDATION**.
+
+This is not a request to create a simple landing page, a static NGO template, or a frontend-only demonstration.
+
+Build a complete, professionally engineered NGO website and donation management platform with a fully functional administrative system.
+
+The website must have the visual quality, trustworthiness, usability, and donation experience of a large, established nonprofit organisation.
+
+The final result must be exceptionally polished, responsive, intuitive, fast, secure, and easy to maintain.
+
+---
+
+# PART 1 — UNDERSTAND THE ORGANISATION
+
+Organisation name: SANWARIYA FOUNDATION.
+
+The organisation must have its own independent identity, branding, website, database, admin dashboard, configuration, and operational structure.
+
+Do not reuse another organisation's name, logo, registration information, donation records, campaigns, financial information, or backend data.
+
+Use the official organisation name consistently throughout the website.
+
+IMPORTANT:
+
+1. Do not invent a registration number, CIN, PAN, 12A, 80G, FCRA registration, government recognition, CSR eligibility, or any other legal certification.
+2. Do not claim that donations are tax deductible unless the required approval is verified.
+3. Do not invent office addresses, phone numbers, email addresses, trustees, directors, beneficiaries, or organisational achievements.
+4. Do not create fake testimonials, fake donor names, fake donation statistics, fake campaign progress, or fake transaction records.
+5. Create professionally designed configurable placeholders wherever verified organisational information has not yet been supplied.
+6. Make all organisational information editable through the admin dashboard wherever practical.
+
+Use the following as configurable organisation settings:
+
+- Organisation name: Sanwariya Foundation.
+- Official logo: Use the supplied logo if available; otherwise create a professional logo placeholder.
+- Official website domain: Configurable.
+- Contact email: Configurable.
+- Contact phone: Configurable.
+- Registered office address: Configurable.
+- Legal registration information: Configurable.
+- Social media URLs: Configurable.
+- Payment gateway credentials: Configurable.
+- Brand colours: Configurable.
+- Organisation mission and vision: Configurable.
+
+Do not block the website development because some information is unavailable. Build the complete framework and make missing details easy to configure later.
+
+# PART 2 — OVERALL DESIGN PHILOSOPHY
+
+Create a website that looks like it belongs to a well-established national-level charitable organisation.
+
+The design must communicate:
+
+- Trust.
+- Transparency.
+- Compassion.
+- Professionalism.
+- Reliability.
+- Accountability.
+- Simplicity.
+- Genuine humanitarian work.
+
+The website must not look like a cheap NGO template, a generic AI-generated website, a student project, or a basic donation form.
+
+Use a premium visual design system with:
+
+- Excellent typography.
+- Consistent spacing.
+- Carefully controlled content widths.
+- Beautiful image presentation.
+- Elegant section transitions.
+- Professional buttons.
+- Consistent iconography.
+- Subtle animations.
+- Clean cards.
+- Strong visual hierarchy.
+- Carefully designed mobile layouts.
+
+Avoid excessive gradients, unnecessary glowing effects, excessive rounded cards, oversized headings, random animations, and decorative elements that reduce usability.
+
+Do not make every section excessively tall.
+
+Use compact, balanced layouts that allow visitors to understand the website without unnecessary scrolling.
+
+Every section must have a clear purpose.
+
+# PART 3 — HEADER AND NAVIGATION
+
+The header is one of the most important parts of the website.
+
+Create a premium, fully responsive header.
+
+DESKTOP HEADER:
+
+Left side:
+- Sanwariya Foundation logo.
+- Organisation name, if appropriate to the logo layout.
+
+Middle:
+- Home.
+- About Us.
+- Our Work.
+- Campaigns.
+- Impact.
+- Gallery.
+- Contact Us.
+
+Right side:
+- A highly visible DONATE NOW button.
+- A secondary contact or volunteer action if appropriate.
+
+The DONATE NOW button must be visually prominent and immediately recognisable.
+
+It must use the primary brand colour and have excellent contrast.
+
+The donation button must be visible without forcing visitors to scroll.
+
+MOBILE HEADER:
+
+- Professional mobile navigation.
+- Clearly visible logo.
+- Accessible menu button.
+- A prominently accessible Donate button.
+- Proper spacing.
+- No horizontal overflow.
+- No overlapping navigation elements.
+
+If appropriate, provide a compact sticky donation action on mobile.
+
+HEADER BEHAVIOUR:
+
+- Header must not jump or change size unexpectedly.
+- Scrolling must remain smooth.
+- Do not cause layout shifts.
+- Do not cover page content.
+- Do not make the header excessively tall.
+- Maintain visual consistency across every page.
+
+# PART 4 — HOMEPAGE STRUCTURE
+
+Create the homepage as a complete, conversion-focused NGO experience.
+
+The following sections must be implemented in the specified order.
+
+## SECTION 1: HERO BANNER / IMAGE CAROUSEL
+
+Create an impressive full-width hero section.
+
+This is the first visual experience visitors receive.
+
+Requirements:
+
+- Premium large banner image.
+- Proper image aspect ratio.
+- Responsive image rendering.
+- Professional text positioning.
+- Excellent text contrast.
+- Elegant call-to-action buttons.
+- Consistent banner dimensions across slides.
+
+The carousel must support multiple slides.
+
+Each slide must have configurable:
+
+- Background image.
+- Heading.
+- Supporting description.
+- Primary button.
+- Secondary button.
+- Button destination.
+- Image positioning.
+- Text alignment.
+- Active/inactive status.
+
+Suggested placeholder messaging:
+
+"Together, We Can Make a Difference."
+
+"Compassion in Action. Hope for Everyone."
+
+"Every Small Contribution Can Create a Meaningful Change."
+
+These are design suggestions, not verified organisational claims.
+
+Buttons:
+
+1. DONATE NOW.
+2. EXPLORE OUR WORK.
+
+DONATE NOW must open the actual donation journey.
+
+EXPLORE OUR WORK must scroll to or navigate to the relevant section.
+
+CAROUSEL BEHAVIOUR:
+
+- Smooth transitions.
+- Proper autoplay with a reasonable interval.
+- Pause on hover where appropriate.
+- Manual navigation arrows.
+- Slide indicators.
+- Swipe support on mobile.
+- Respect reduced-motion preferences.
+- No excessive zooming or distracting animation.
+
+IMPORTANT: The carousel must never move the entire webpage automatically.
+
+## SECTION 2: QUICK TRUST / ORGANISATION INTRODUCTION
+
+Immediately below the hero, introduce Sanwariya Foundation.
+
+Create a compact, elegant introduction containing:
+
+- Short organisation description.
+- Mission statement.
+- A link to About Us.
+- A small visual element or relevant image.
+
+Do not create fake statistics or unsupported claims.
+
+The purpose is to explain who the organisation is and why visitors should explore its work.
+
+## SECTION 3: OUR MISSION AND VISION
+
+Create a professional section explaining:
+
+- Our Mission.
+- Our Vision.
+- Our Values.
+
+Use attractive but restrained visual elements.
+
+Each item should be concise, readable, and easy to understand.
+
+All content must be editable from the admin dashboard.
+
+## SECTION 4: OUR CAUSES / AREAS OF WORK
+
+Create professional cause cards.
+
+Provide configurable category support for areas such as:
+
+- Education.
+- Healthcare.
+- Food Distribution.
+- Child Welfare.
+- Women Empowerment.
+- Community Development.
+- Animal Welfare.
+- Emergency Relief.
+
+These are optional categories and must not be presented as active organisational programmes until configured and approved.
+
+Each category card should contain:
+
+- Image.
+- Title.
+- Short explanation.
+- Explore button.
+- Optional related campaign.
+
+Cards must have consistent dimensions.
+
+Use a balanced grid on desktop and a clean responsive arrangement on mobile.
+
+Do not make cards excessively tall.
+
+## SECTION 5: FEATURED DONATION CAMPAIGNS
+
+THIS IS ONE OF THE MOST IMPORTANT SECTIONS.
+
+Create a visually impressive campaign section.
+
+Campaigns must be fetched dynamically from the actual backend/database.
+
+Do not hardcode campaign data into the frontend.
+
+Every campaign card must support:
+
+- Campaign image.
+- Campaign title.
+- Short description.
+- Campaign category.
+- Fundraising goal.
+- Amount raised.
+- Remaining amount.
+- Progress percentage.
+- Campaign status.
+- Donation button.
+- Campaign details button.
+- Campaign start date.
+- Campaign end date, where applicable.
+
+Example design:
+
+Campaign image.
+
+Campaign title.
+
+Short description.
+
+Goal: ₹5,00,000
+
+Raised: ₹2,10,000
+
+Progress indicator.
+
+DONATE NOW | VIEW DETAILS
+
+These numbers are illustrative design examples only. Never publish them as actual fundraising information.
+
+CAMPAIGN FUNCTIONALITY:
+
+- Display published campaigns only.
+- Hide drafts and archived campaigns from public pages.
+- Automatically calculate campaign progress from verified donation records.
+- Do not manually invent progress percentages.
+- Do not count failed or pending payments as successful donations.
+- Prevent duplicate donation counting.
+- Display campaign status accurately.
+- Support campaign-specific donation links.
+- Allow administrators to feature or unfeature campaigns.
+- Allow administrators to control homepage campaign order.
+
+The campaign section must update automatically when an administrator publishes, edits, pauses, or closes a campaign.
+
+## SECTION 6: WHY CHOOSE / SUPPORT SANWARIYA FOUNDATION
+
+Create an elegant trust-building section.
+
+Possible content themes:
+
+- Commitment to responsible humanitarian work.
+- Transparency in financial operations.
+- Focus on meaningful outcomes.
+- Accountability.
+- Community participation.
+- Responsible use of donations.
+
+Do not make unsupported claims such as 100% donation utilisation or guaranteed impact.
+
+Every statement must be configurable and factually verifiable.
+
+## SECTION 7: OUR IMPACT
+
+Create a premium impact section.
+
+It must support configurable impact metrics such as:
+
+- People supported.
+- Food kits distributed.
+- Educational resources provided.
+- Medical assistance delivered.
+- Communities reached.
+
+CRITICAL:
+
+Never invent these figures.
+
+If verified information is unavailable, show a professionally designed placeholder or hide the statistic until an administrator supplies a verified figure.
+
+All metrics must be editable through the admin dashboard.
+
+## SECTION 8: HOW YOUR DONATION HELPS
+
+Create a simple, donor-friendly explanation.
+
+Help visitors understand how contributions support charitable activities.
+
+Provide configurable donation examples, such as:
+
+₹100 — Example contribution towards essential supplies.
+
+₹500 — Example contribution towards community support.
+
+₹1,000 — Example contribution towards a larger assistance activity.
+
+₹2,500 — Example contribution towards an extended support activity.
+
+These are illustrative examples, not guaranteed outcomes.
+
+The administrator must be able to edit suggested amounts and descriptions.
+
+Include a clear DONATE NOW button.
+
+## SECTION 9: DONOR APPRECIATION / RECENT DONATIONS
+
+Create an elegant section for donor appreciation.
+
+Support:
+
+- Recent verified donations.
+- Top contributors.
+- Donor display name.
+- Donation amount, where consent permits.
+- Campaign name.
+- Donation date.
+
+IMPORTANT:
+
+- Never create fake donor records.
+- Never expose private donor information.
+- Respect anonymous donation preferences.
+- Do not expose full phone numbers, email addresses, payment IDs, or other private information.
+- Only successful, verified donations may appear.
+- Do not display fabricated real-time donation activity.
+
+Allow donors to select anonymous display during checkout.
+
+Allow the administrator to disable public donor displays entirely.
+
+## SECTION 10: PHOTO AND VIDEO GALLERY
+
+Create a beautiful gallery.
+
+Support:
+
+- Campaign photographs.
+- Distribution activities.
+- Events.
+- Videos.
+- Field activities.
+- Community initiatives.
+
+Use a clean grid with professional image proportions.
+
+Include an elegant lightbox for images.
+
+The admin panel must support uploading, editing, arranging, and removing gallery items.
+
+Do not publish sample images as real organisational activities.
+
+Use neutral placeholders until actual images are supplied.
+
+## SECTION 11: VOLUNTEER / GET INVOLVED
+
+Create an attractive section inviting people to participate.
+
+Include:
+
+- Become a Volunteer.
+- Support Our Causes.
+- Partner With Us.
+- Share Our Mission.
+
+Provide configurable application forms.
+
+All form submissions must be stored securely in the backend and visible in the admin dashboard.
+
+## SECTION 12: TESTIMONIALS
+
+Create a premium testimonial section.
+
+Support:
+
+- Name.
+- Testimonial.
+- Photograph, if permission is available.
+- Location, if consented.
+- Date.
+- Approval status.
+
+IMPORTANT:
+
+Do not invent testimonials or portray fictional people as genuine beneficiaries or donors.
+
+Display only administrator-approved genuine testimonials.
+
+If none exist, show a suitable neutral section or hide it.
+
+Use a smooth horizontal testimonial carousel, not an excessively tall vertically stacked layout.
+
+## SECTION 13: FAQ
+
+Create a professional frequently asked questions section.
+
+Include configurable questions covering:
+
+- What is Sanwariya Foundation?
+- How can I donate?
+- Which payment methods are supported?
+- Can I support a particular campaign?
+- How can I volunteer?
+- How can I contact the organisation?
+- How can I obtain a donation receipt?
+- How is donor information protected?
+- Can I donate anonymously?
+
+Answers must be editable through the admin dashboard.
+
+## SECTION 14: CONTACT / REACH OUT
+
+Create a clean, professional contact section.
+
+Use a compact layout.
+
+Avoid excessively tall forms.
+
+Include:
+
+- Name.
+- Email.
+- Phone.
+- Subject.
+- Message.
+- Submit button.
+
+Show configurable official contact details.
+
+Add social media links where supplied.
+
+Form submissions must be securely stored and accessible to administrators.
+
+Include validation, loading states, success messages, and error handling.
+
+## SECTION 15: NEWSLETTER
+
+Provide an optional newsletter subscription.
+
+Collect only necessary information.
+
+Include email verification or an appropriate anti-spam mechanism.
+
+Store subscriptions securely.
+
+Provide an unsubscribe mechanism.
+
+## SECTION 16: FOOTER
+
+Create a premium, well-organised footer.
+
+Include:
+
+- Foundation logo.
+- Organisation name.
+- Short description.
+- Quick links.
+- Campaign links.
+- Contact information.
+- Social media links.
+- Privacy Policy.
+- Terms and Conditions.
+- Refund and Cancellation Policy.
+- Donation Information.
+- Copyright information.
+
+Do not invent legal information.
+
+Every legal page must be configurable and reviewed before publication.
+
+Include the official organisation details only after verification.
+
+# PART 5 — COMPLETE DONATION SYSTEM
+
+THE DONATION JOURNEY IS THE MOST CRITICAL FUNCTIONAL COMPONENT.
+
+Do not treat donation as a decorative button.
+
+Every Donate Now button throughout the website must lead to a genuine, working donation process.
+
+The donation experience must be extremely simple, trustworthy, and mobile-friendly.
+
+## STEP 1: DONATION ENTRY
+
+When a visitor clicks DONATE NOW, open a dedicated donation page or a properly designed donation interface.
+
+The visitor should immediately understand that they are making a contribution to Sanwariya Foundation.
+
+Display:
+
+- Organisation name.
+- Campaign selection.
+- Donation amount.
+- Donor details.
+- Payment method.
+- Privacy information.
+
+If a visitor comes from a specific campaign, automatically select that campaign.
+
+Do not make donors select the campaign again unnecessarily.
+
+## STEP 2: DONATION AMOUNT
+
+Provide suggested amounts:
+
+- ₹100.
+- ₹250.
+- ₹500.
+- ₹1,000.
+- ₹2,500.
+- Custom amount.
+
+These must be configurable.
+
+The custom amount field must validate the entered value.
+
+Show the selected amount clearly.
+
+Use Indian currency formatting.
+
+Never confuse paise and rupees.
+
+## STEP 3: DONOR INFORMATION
+
+Create a clean form.
+
+Fields:
+
+- Full Name.
+- Email Address.
+- Mobile Number.
+- Optional Address.
+- Optional PAN, only where genuinely required and legally appropriate.
+- Anonymous donation preference.
+- Optional message.
+
+Make only necessary fields mandatory.
+
+Provide clear explanations for any sensitive information requested.
+
+Do not collect payment card numbers, CVVs, UPI PINs, passwords, or other payment credentials directly on the foundation's server.
+
+## STEP 4: PAYMENT INTEGRATION
+
+Build the payment architecture to support an authorised Indian payment gateway.
+
+Keep the payment integration configurable.
+
+Support gateway integration through official SDKs and documented APIs.
+
+Do not invent API endpoints.
+
+Do not hardcode secret keys into frontend files.
+
+Use secure server-side environment variables.
+
+Payment flow:
+
+1. Donor submits donation details.
+2. Backend validates the donation.
+3. Backend creates a pending donation record.
+4. Backend creates a payment order using the authorised gateway.
+5. Donor completes payment through the gateway's secure interface.
+6. Gateway sends a payment response or webhook.
+7. Backend verifies the payment using the gateway's official verification mechanism.
+8. Only verified successful payments become successful donations.
+9. Update the donation record.
+10. Update campaign fundraising totals.
+11. Generate the donation receipt.
+12. Trigger appropriate confirmation notifications.
+13. Display a donation success page.
+
+FAILED PAYMENT:
+
+- Mark payment as failed.
+- Do not count it as a donation.
+- Allow a safe retry.
+- Do not generate a successful donation receipt.
+
+PENDING PAYMENT:
+
+- Keep it pending until verified.
+- Do not count it in campaign totals.
+- Provide an appropriate status message.
+
+DUPLICATE PAYMENT PROTECTION:
+
+- Implement unique transaction references.
+- Verify gateway signatures.
+- Implement webhook idempotency.
+- Prevent duplicate donation records.
+- Prevent duplicate campaign total updates.
+- Handle delayed webhooks.
+- Handle payment success followed by browser closure.
+- Handle webhook retries safely.
+
+Never trust the frontend's payment success message alone.
+
+## STEP 5: DONATION SUCCESS PAGE
+
+Create a beautiful success page.
+
+Display:
+
+"Thank You for Your Contribution!"
+
+Include:
+
+- Donor display name, where appropriate.
+- Donation amount.
+- Campaign name.
+- Transaction reference.
+- Payment status.
+- Donation date.
+- Receipt download.
+- Return to homepage.
+
+Only display the successful state after backend verification.
+
+For pending payments, display a separate pending state.
+
+## STEP 6: DONATION RECEIPTS
+
+Generate professional donation receipts.
+
+Receipt must support:
+
+- Foundation name.
+- Logo.
+- Receipt number.
+- Donation date.
+- Donor name.
+- Donation amount.
+- Campaign name.
+- Transaction reference.
+- Payment method.
+- Verification status.
+
+Do not claim 80G tax benefits unless the foundation's eligibility and approval are verified.
+
+Do not create false tax certificates.
+
+Allow receipt downloading and appropriate email delivery.
+
+# PART 6 — ADMIN DASHBOARD
+
+Build a complete independent administrative dashboard.
+
+The admin panel must be functional, secure, and connected to the same production database used by the public website.
+
+Do not build a fake dashboard containing hardcoded statistics.
+
+ADMIN LOGIN:
+
+- Secure login.
+- Password hashing.
+- Secure session management.
+- Role-based permissions.
+- Rate limiting.
+- CSRF protection where applicable.
+- Secure logout.
+- Login activity monitoring.
+- Password reset architecture.
+- Protection against common web attacks.
+
+Create a professional admin interface with a clean sidebar.
+
+Suggested navigation:
+
+1. Dashboard.
+2. Donations.
+3. Donors.
+4. Campaigns.
+5. Gallery.
+6. Testimonials.
+7. Volunteers.
+8. Contact Messages.
+9. Newsletter.
+10. Financial Reports.
+11. Website Content.
+12. SEO Management.
+13. User Management.
+14. Settings.
+15. Security & Audit Logs.
+
+## DASHBOARD
+
+Display actual database information.
+
+Possible widgets:
+
+- Total verified donations.
+- Total successful transactions.
+- Pending donations.
+- Failed transactions.
+- Active campaigns.
+- Total donors.
+- Recent donations.
+- Campaign performance.
+- Donation trends.
+- Recent administrative activity.
+
+Use proper date filtering.
+
+Never count pending or failed payments as successful donations.
+
+## DONATION MANAGEMENT
+
+Administrators must be able to:
+
+- View donations.
+- Search donations.
+- Filter by date.
+- Filter by campaign.
+- Filter by payment status.
+- View transaction references.
+- View donor details according to permissions.
+- Download receipts.
+- Export appropriate reports.
+- Inspect payment verification details.
+
+Never allow an administrator to mark an unverified transaction as paid without a properly controlled reconciliation and audit process.
+
+## DONOR MANAGEMENT
+
+Provide a donor CRM.
+
+Support:
+
+- Donor profiles.
+- Donation history.
+- Lifetime contribution totals.
+- Number of donations.
+- Latest donation.
+- Contact information.
+- Privacy preferences.
+- Anonymous display settings.
+
+Prevent unauthorised exposure of personal information.
+
+## CAMPAIGN MANAGEMENT
+
+Administrators must be able to:
+
+- Create campaigns.
+- Edit campaigns.
+- Publish campaigns.
+- Save drafts.
+- Pause campaigns.
+- Archive campaigns.
+- Upload campaign images.
+- Set campaign goals.
+- Set descriptions.
+- Set categories.
+- Configure campaign dates.
+- Feature campaigns.
+- Control homepage display order.
+
+The public website must automatically reflect approved changes.
+
+## WEBSITE CONTENT MANAGEMENT
+
+Provide editable controls for:
+
+- Homepage hero slides.
+- About Us.
+- Mission.
+- Vision.
+- Areas of work.
+- Impact figures.
+- Donation suggestions.
+- FAQs.
+- Testimonials.
+- Contact information.
+- Social media links.
+- Footer content.
+
+Do not force the administrator to edit source code for ordinary content changes.
+
+## GALLERY MANAGEMENT
+
+Support:
+
+- Upload.
+- Preview.
+- Edit descriptions.
+- Categorisation.
+- Ordering.
+- Publish/unpublish.
+- Delete with confirmation.
+
+Validate image formats and file sizes.
+
+## REPORTING
+
+Provide accurate reports:
+
+- Daily donations.
+- Weekly donations.
+- Monthly donations.
+- Yearly donations.
+- Campaign-wise donations.
+- Successful payments.
+- Failed payments.
+- Pending payments.
+- Donor contribution reports.
+
+Support CSV export where appropriate.
+
+Reports must be generated from actual database records.
+
+# PART 7 — DATABASE AND BACKEND ARCHITECTURE
+
+Design a proper relational data architecture.
+
+Possible entities:
+
+- AdminUsers.
+- Roles.
+- Permissions.
+- Donations.
+- Donors.
+- PaymentOrders.
+- PaymentTransactions.
+- PaymentWebhookEvents.
+- Campaigns.
+- CampaignCategories.
+- CampaignImages.
+- GalleryItems.
+- Testimonials.
+- Volunteers.
+- ContactMessages.
+- NewsletterSubscribers.
+- WebsiteSettings.
+- HeroSlides.
+- FAQs.
+- ImpactMetrics.
+- DonationReceipts.
+- AuditLogs.
+
+Use appropriate primary keys, foreign keys, indexes, timestamps, validation rules, and database constraints.
+
+IMPORTANT:
+
+- Keep donation records separate from campaign presentation data.
+- Keep payment transactions separately traceable.
+- Maintain accurate financial records.
+- Never use frontend state as the permanent financial source of truth.
+- Avoid storing critical records only in browser localStorage.
+- Use proper database transactions for financial updates.
+- Support reliable backup and recovery.
+- Keep the system scalable.
+- Use migrations rather than destructive database recreation.
+
+# PART 8 — SECURITY
+
+Treat security as a mandatory requirement.
+
+Implement:
+
+- HTTPS.
+- Secure headers.
+- Input validation.
+- Server-side authorization.
+- Password hashing.
+- Rate limiting.
+- CSRF protection where applicable.
+- XSS protection.
+- SQL injection prevention.
+- Secure file uploads.
+- Environment variable management.
+- Payment signature verification.
+- Webhook verification.
+- Audit logging.
+- Restricted administrative access.
+- Safe error handling.
+- Secure session cookies.
+- Sensitive data protection.
+
+Never expose:
+
+- API secret keys.
+- Payment gateway secret keys.
+- Database passwords.
+- Admin credentials.
+- Private donor details.
+- Authentication tokens.
+
+Never put private secrets in frontend JavaScript or publicly accessible configuration files.
+
+# PART 9 — RESPONSIVE DESIGN
+
+The website must work perfectly on:
+
+- Desktop computers.
+- Laptops.
+- Tablets.
+- Android phones.
+- iPhones.
+- Small mobile screens.
+
+Mobile is not an afterthought.
+
+Test every page at different viewport sizes.
+
+Check:
+
+- Navigation.
+- Hero images.
+- Donation forms.
+- Payment interfaces.
+- Campaign cards.
+- Tables.
+- Footer.
+- Buttons.
+- Image galleries.
+
+No horizontal scrolling.
+
+No overflowing content.
+
+No overlapping elements.
+
+No unreadable text.
+
+No broken buttons.
+
+No unnecessarily tall layouts.
+
+# PART 10 — ANTI-AUTO-SCROLL AND STABLE USER EXPERIENCE
+
+THIS REQUIREMENT IS EXTREMELY IMPORTANT.
+
+The website must NEVER unexpectedly move the visitor up or down.
+
+When a visitor opens a page and stops scrolling to read a paragraph, inspect a photograph, or complete a donation form, the page must remain exactly where the visitor left it.
+
+Do not implement:
+
+- Automatic scrolling.
+- Automatic scroll-to-top.
+- Repeated scrollIntoView calls.
+- Unnecessary focus-triggered scrolling.
+- Scroll snapping that forces movement.
+- Automatically changing section positions.
+- Repeated anchor navigation.
+- Unnecessary scroll restoration overrides.
+- Background scripts that reposition the viewport.
+
+When a carousel changes, only the carousel content may change.
+
+The entire document must not move.
+
+When a visitor opens or closes a modal, preserve the underlying scroll position.
+
+When the visitor returns from a donation gateway, restore the appropriate page state safely.
+
+Prevent layout shifts caused by:
+
+- Images loading without dimensions.
+- Dynamically inserted content.
+- Font replacement.
+- Late-loading advertisements or widgets.
+- Expanding navigation elements.
+- Unstable campaign cards.
+
+Respect the visitor's scroll position.
+
+Do not hijack browser navigation or scrolling behaviour.
+
+# PART 11 — PERFORMANCE
+
+Optimise the website for speed.
+
+Implement:
+
+- Image optimisation.
+- Responsive image loading.
+- Lazy loading below the fold.
+- Proper image dimensions.
+- Code splitting.
+- Efficient component rendering.
+- Database query optimisation.
+- Caching where safe.
+- Minified production assets.
+- Appropriate cache headers.
+- Reduced unnecessary JavaScript.
+- Efficient API requests.
+
+Prioritise fast loading on ordinary Indian mobile networks.
+
+Avoid unnecessarily heavy libraries.
+
+# PART 12 — SEO AND SOCIAL SHARING
+
+Implement professional SEO.
+
+Support:
+
+- Page titles.
+- Meta descriptions.
+- Canonical URLs.
+- Open Graph metadata.
+- Social sharing images.
+- Sitemap.xml.
+- Robots.txt.
+- Structured data where appropriate.
+- Descriptive image alt text.
+- Clean URL structures.
+- Campaign-specific metadata.
+
+Create dedicated metadata for important pages and campaigns.
+
+Do not insert fake ratings, fake reviews, or unsupported organisational claims into structured data.
+
+# PART 13 — ACCESSIBILITY
+
+Follow practical accessibility standards.
+
+Implement:
+
+- Keyboard navigation.
+- Visible focus states.
+- Semantic HTML.
+- Proper form labels.
+- Accessible menus.
+- Accessible modal behaviour.
+- Good colour contrast.
+- Alt text.
+- Screen-reader-friendly feedback.
+- Reduced-motion support.
+
+Every interactive element must be usable without relying exclusively on a mouse.
+
+# PART 14 — REQUIRED PAGES
+
+Build all necessary pages.
+
+1. Homepage.
+2. About Us.
+3. Mission and Vision.
+4. Our Work.
+5. Campaign Listing.
+6. Individual Campaign Details.
+7. Donate.
+8. Donation Success.
+9. Donation Pending.
+10. Donation Failed.
+11. Gallery.
+12. Volunteer.
+13. Contact.
+14. FAQs.
+15. Privacy Policy.
+16. Terms and Conditions.
+17. Refund and Cancellation Policy.
+18. Admin Login.
+19. Admin Dashboard.
+20. Appropriate admin management pages.
+
+Use consistent branding across every page.
+
+# PART 15 — BRANDING AND VISUAL CONSISTENCY
+
+Before designing the interface, inspect all available project assets.
+
+If a Sanwariya Foundation logo has been supplied:
+
+- Use the actual logo.
+- Respect its proportions.
+- Extract a suitable brand colour palette.
+- Maintain consistent branding.
+- Do not distort the logo.
+- Do not invent a different organisation identity.
+
+If no logo is supplied, create a clean logo placeholder and configurable brand theme.
+
+Create a central design system containing:
+
+- Primary colour.
+- Secondary colour.
+- Accent colour.
+- Background colour.
+- Text colour.
+- Heading typography.
+- Body typography.
+- Button styles.
+- Card styles.
+- Border styles.
+- Spacing rules.
+- Responsive breakpoints.
+
+Every section must use this common design system.
+
+The website should feel like one professionally designed product, not a collection of unrelated templates.
+
+# PART 16 — FUNCTIONAL BUTTON AUDIT
+
+Every button must perform its intended action.
+
+Explicitly audit:
+
+- Header Donate button.
+- Hero Donate button.
+- Campaign Donate buttons.
+- Campaign View Details buttons.
+- Explore Our Work buttons.
+- Volunteer buttons.
+- Contact buttons.
+- Social media buttons.
+- Gallery controls.
+- Carousel arrows.
+- Mobile menu.
+- Donation amount selectors.
+- Custom amount input.
+- Form submissions.
+- Receipt download.
+- Admin navigation.
+- Save and publish actions.
+
+No dead buttons.
+
+No decorative buttons pretending to work.
+
+No links to nonexistent pages.
+
+No fake success notifications.
+
+If a feature requires configuration, clearly identify it and show an appropriate unavailable/configuration state.
+
+# PART 17 — TESTING AND QUALITY ASSURANCE
+
+Do not finish development after the first successful render.
+
+Perform a complete audit.
+
+FRONTEND TESTS:
+
+- Homepage loads correctly.
+- All navigation works.
+- All buttons work.
+- Campaign cards display correctly.
+- Donation form validation works.
+- Mobile navigation works.
+- Gallery works.
+- Contact form works.
+- No layout overflow.
+- No unexpected page movement.
+
+BACKEND TESTS:
+
+- APIs work.
+- Database connections work.
+- Admin authentication works.
+- Role permissions work.
+- Campaign publishing works.
+- Donation records persist.
+- Donor records persist.
+- Form submissions persist.
+- File uploads work securely.
+
+PAYMENT TESTS:
+
+- Successful payment.
+- Failed payment.
+- Pending payment.
+- Invalid payment signature.
+- Duplicate webhook.
+- Delayed webhook.
+- Browser closed after payment.
+- Payment retry.
+- Receipt generation.
+
+Use the payment gateway's authorised test environment until production credentials and onboarding are confirmed.
+
+SECURITY TESTS:
+
+- Unauthorised admin access.
+- Invalid requests.
+- Rate limits.
+- Input validation.
+- Secure file upload.
+- Secret exposure.
+- Permission bypass.
+
+Fix discovered problems rather than simply reporting them.
+
+# PART 18 — DEVELOPMENT RULES
+
+These instructions are mandatory.
+
+1. Inspect the existing project before making changes.
+2. Understand the current framework, architecture, packages, and folder structure.
+3. Reuse suitable existing code rather than unnecessarily rebuilding everything.
+4. Do not delete important existing files without justification.
+5. Do not introduce unnecessary dependencies.
+6. Do not create duplicate components or APIs.
+7. Maintain a clear separation between frontend and backend.
+8. Keep sensitive configuration server-side.
+9. Use a single reliable source of truth for website data.
+10. Ensure all public pages retrieve actual published information from the backend.
+11. Ensure the admin dashboard operates on the same data.
+12. Do not use fake production data.
+13. Do not leave incomplete placeholder implementations disguised as working functionality.
+14. Do not claim payment integration is live if credentials or gateway approval are missing.
+15. Do not disable security to make development easier.
+16. Do not sacrifice mobile usability for desktop appearance.
+17. Do not make destructive database changes.
+18. Keep the application maintainable.
+
+If the project is empty, establish a clean production-oriented architecture.
+
+If the project already contains working functionality, preserve and integrate it.
+
+# PART 19 — FINAL EXECUTION INSTRUCTIONS
+
+You are expected to execute the development task, not merely explain how it could be done.
+
+Work systematically.
+
+PHASE 1:
+Inspect the entire project and identify the existing architecture.
+
+PHASE 2:
+Establish the branding, design system, navigation, and page structure.
+
+PHASE 3:
+Develop the complete responsive public website.
+
+PHASE 4:
+Develop the donation experience.
+
+PHASE 5:
+Implement the backend and database.
+
+PHASE 6:
+Implement the administrative dashboard and CMS.
+
+PHASE 7:
+Integrate the configurable payment architecture.
+
+PHASE 8:
+Implement security, SEO, performance, and accessibility.
+
+PHASE 9:
+Connect all frontend components to real backend data.
+
+PHASE 10:
+Run functional tests and resolve errors.
+
+PHASE 11:
+Perform the final desktop and mobile visual audit.
+
+PHASE 12:
+Provide a comprehensive completion report.
+
+Do not stop after building the homepage.
+
+Do not stop after building the visual admin dashboard.
+
+Do not stop after creating the donation form.
+
+The complete system must work together.
+
+If a third-party integration requires credentials, external approval, or user authorisation, finish all possible implementation work and clearly identify the exact configuration required. Never fabricate successful integration.
+
+# PART 20 — FINAL DELIVERY REPORT
+
+At completion, provide a detailed report containing:
+
+1. Website pages created.
+2. Major frontend components created.
+3. Backend APIs implemented.
+4. Database structure.
+5. Admin dashboard functionality.
+6. Donation functionality.
+7. Payment gateway integration status.
+8. Security measures implemented.
+9. Mobile responsiveness status.
+10. SEO implementation.
+11. Testing performed.
+12. Outstanding configuration requirements.
+13. Environment variables required.
+14. Deployment instructions.
+15. Any unresolved issues.
+
+Clearly distinguish between:
+
+- Fully implemented.
+- Implemented but awaiting credentials.
+- Implemented but awaiting verification.
+- Not yet implemented.
+- Tested and confirmed working.
+
+Do not report a feature as completed unless it has actually been implemented and tested.
+
+---
+
+# THE FINAL DESIGN OBJECTIVE
+
+Build SANWARIYA FOUNDATION into a premium, trustworthy, professional, fully responsive NGO donation platform.
+
+The visitor should be able to:
+
+1. Open the website.
+2. Immediately understand what the foundation does.
+3. Explore its causes.
+4. View actual campaigns.
+5. Understand how donations help.
+6. Click DONATE NOW.
+7. Select a donation amount.
+8. Enter their details.
+9. Complete a secure payment.
+10. Receive a verified donation confirmation and receipt.
+
+The administrator should be able to:
+
+1. Log into the admin panel.
+2. Manage campaigns.
+3. Manage donations.
+4. Manage donors.
+5. Update website content.
+6. Upload photographs.
+7. Manage volunteers and enquiries.
+8. View financial reports.
+9. Control homepage sections.
+10. Monitor the entire website through one central dashboard.
+
+The entire experience must be simple, professional, beautiful, reliable, and easy to understand.
+
+**MOST IMPORTANT: Build a real working donation website, not merely a beautiful-looking website.**
+
+The public website, donation system, backend, database, and administrative dashboard must operate as one integrated platform.
+
+Now inspect the project, plan the implementation, execute all development phases, test the complete application, fix issues, and deliver the finished result.

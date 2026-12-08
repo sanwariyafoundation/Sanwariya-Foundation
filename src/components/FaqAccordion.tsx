@@ -1,0 +1,47 @@
+import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import type { FaqItem } from '../types';
+
+export const FaqAccordion: React.FC<{ faqs: FaqItem[] }> = ({ faqs }) => {
+  const { lang, t } = useLanguage();
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+
+  const displayItems =
+    lang === 'hi'
+      ? t.faq.items.map((item, idx) => ({ id: idx + 1, question: item.q, answer: item.a }))
+      : faqs.length > 0
+      ? faqs
+      : t.faq.items.map((item, idx) => ({ id: idx + 1, question: item.q, answer: item.a }));
+
+  return (
+    <div className="divide-y divide-[#E6DFD3] border-y border-[#E6DFD3]">
+      {displayItems.map((faq, idx) => {
+        const isOpen = openIdx === idx;
+        return (
+          <div key={faq.id}>
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              onClick={() => setOpenIdx(isOpen ? null : idx)}
+              className="w-full py-4 min-h-[52px] text-left flex items-center justify-between gap-4 hover:text-[#063582] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#063582] cursor-pointer"
+            >
+              <span className="font-medium text-sm sm:text-base text-[#1C1917]">{faq.question}</span>
+              <ChevronDown
+                className={`w-4 h-4 text-[#57534E] shrink-0 transition-transform duration-200 ${
+                  isOpen ? 'rotate-180 text-[#063582]' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+            {isOpen && (
+              <div className="pb-4 pr-8 text-sm text-[#57534E] leading-relaxed">
+                {faq.answer}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+};

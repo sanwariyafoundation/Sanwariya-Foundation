@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", "Noto Sans Devanagari", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --brand-primary: #063582;
+  --brand-primary-hover: #04255c;
+  --brand-primary-tint: #eff6ff;
+  --brand-primary-border: #bfdbfe;
+  --brand-secondary: #c2410c;
+  --brand-accent: #d97706;
+  --brand-gold-soft: #fde68a;
+  --surface-canvas: #faf7f2;
+  --surface-card: #ffffff;
+  --surface-muted: #f3eee5;
+  --border-hairline: #e6dfd3;
+  --border-strong: #d5cdbf;
+  --text-ink: #1c1917;
+  --text-muted: #57534e;
+  --text-subtle: #78716c;
+  --status-success: #15803d;
+  --status-warning: #b45309;
+  --status-error: #b91c1c;
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  background-color: var(--surface-canvas);
+  color: var(--text-ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-serif);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.headline-balance {
+  text-wrap: balance;
+}
+
+@layer components {
+  .container-site {
+    @apply max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-pad {
+    @apply py-12 sm:py-16;
+  }
+
+  .section-kicker {
+    @apply text-xs font-semibold uppercase tracking-wider text-[#063582];
+  }
+
+  .heading-page {
+    @apply font-serif text-2xl sm:text-3xl lg:text-[2.2rem] font-semibold text-[#1C1917] leading-[1.18] tracking-[-0.015em];
+    text-wrap: balance;
+  }
+
+  .heading-section {
+    @apply font-serif text-2xl sm:text-[1.85rem] font-semibold text-[#1C1917] leading-[1.22] tracking-[-0.01em];
+    text-wrap: balance;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] sm:min-h-[46px] rounded-lg text-sm font-semibold text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#063582] disabled:opacity-60 cursor-pointer;
+    background-color: var(--brand-primary);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--brand-primary-hover);
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] sm:min-h-[46px] rounded-lg text-sm font-semibold text-[#1C1917] bg-white border border-[#D5CDBF] hover:bg-[#F3EEE5] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#063582] cursor-pointer;
+  }
+
+  .card-surface {
+    @apply bg-white border border-[#E6DFD3] rounded-xl;
+  }
+
+  .input-field {
+    @apply w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-sm bg-[#FAF7F2] border border-[#D5CDBF] rounded-lg text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#063582] focus:bg-white transition-colors;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
