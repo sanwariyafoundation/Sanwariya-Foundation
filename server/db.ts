@@ -1,4 +1,3 @@
-import Database from 'better-sqlite3';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -15,19 +14,37 @@ import {
   writeEditableSourceFile,
   writePdfFileOnDisk,
 } from './pdfGenerator.ts';
+import { openSqlJsDatabase, type SqliteCompatDatabase } from './sqliteAdapter.ts';
 
-if (IS_SERVERLESS && !fs.existsSync(DB_PATH) && fs.existsSync(SEED_DB_PATH)) {
-  fs.copyFileSync(SEED_DB_PATH, DB_PATH);
+let activeDb: SqliteCompatDatabase | null = null;
+let initPromise: Promise<void> | null = null;
+
+export const db: SqliteCompatDatabase = new Proxy({} as SqliteCompatDatabase, {
+  get(_target, prop) {
+    if (!activeDb) {
+      throw new Error('Database not initialized. Call await initializeDatabase() before querying.');
+    }
+    const value = Reflect.get(activeDb, prop, activeDb);
+    return typeof value === 'function' ? value.bind(activeDb) : value;
+  },
+});
+
+export async function initializeDatabase(): Promise<void> {
+  if (!initPromise) {
+    initPromise = (async () => {
+      if (IS_SERVERLESS && !fs.existsSync(DB_PATH) && fs.existsSync(SEED_DB_PATH)) {
+        fs.copyFileSync(SEED_DB_PATH, DB_PATH);
+      }
+
+      activeDb = await openSqlJsDatabase(DB_PATH);
+      activeDb.pragma('foreign_keys = ON');
+      runSchemaAndMigrations();
+    })();
+  }
+  return initPromise;
 }
 
-export const db = new Database(DB_PATH);
-
-if (!IS_SERVERLESS) {
-  db.pragma('journal_mode = WAL');
-}
-db.pragma('foreign_keys = ON');
-
-export function initializeDatabase(): void {
+function runSchemaAndMigrations(): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS roles (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

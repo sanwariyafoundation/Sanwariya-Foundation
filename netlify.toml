@@ -1,14 +1,15 @@
 [build]
-  command = "npm run build"
+  command = "bun run build"
   publish = "dist"
   functions = "netlify/functions"
 
 [build.environment]
+  BUN_VERSION = "1.4.5"
   NODE_VERSION = "22"
 
 [functions]
   node_bundler = "esbuild"
-  external_node_modules = ["better-sqlite3", "pdfkit"]
+  external_node_modules = ["pdfkit"]
   included_files = [
     "data/sanwariya.db",
     "server/fonts/**",

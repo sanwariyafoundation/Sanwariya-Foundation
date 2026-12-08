@@ -4,7 +4,7 @@ import { createServer as createViteServer } from 'vite';
 import { createApiApp } from './server/app.ts';
 
 async function startServer(): Promise<void> {
-  const app = createApiApp();
+  const app = await createApiApp();
   const isProd = process.env.NODE_ENV === 'production';
 
   if (!isProd) {

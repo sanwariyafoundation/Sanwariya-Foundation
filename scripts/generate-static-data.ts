@@ -7,16 +7,17 @@ import {
   queryPublicPoliciesList,
 } from '../server/queries.ts';
 
-initializeDatabase();
+async function main(): Promise<void> {
+  await initializeDatabase();
 
-// Checkpoint WAL into main database file so data/sanwariya.db is completely self-contained
-try {
-  db.pragma('wal_checkpoint(TRUNCATE)');
-} catch {
-  // Ignore if journal mode is not WAL
-}
+  // Ensure SQLite file on disk is up to date
+  try {
+    db.pragma('wal_checkpoint(TRUNCATE)');
+  } catch {
+    // Ignore if unsupported
+  }
 
-const settings = getPublicSettings();
+  const settings = getPublicSettings();
 const heroSlides = db
   .prepare('SELECT * FROM hero_slides WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')
   .all();
@@ -128,6 +129,12 @@ fs.writeFileSync(
   )};\n`
 );
 
-console.log(
-  `Generated static snapshots: ${campaigns.length} campaigns, ${heroSlides.length} hero slides, ${policiesPayload.policies.length} policies.`
-);
+  console.log(
+    `Generated static snapshots: ${campaigns.length} campaigns, ${heroSlides.length} hero slides, ${policiesPayload.policies.length} policies.`
+  );
+}
+
+main().catch((err) => {
+  console.error('Failed to generate static snapshots:', err);
+  process.exit(1);
+});

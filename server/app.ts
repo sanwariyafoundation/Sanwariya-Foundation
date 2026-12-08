@@ -8,17 +8,17 @@ import { adminRouter } from './routes/admin.ts';
 import { donationsRouter, handleRazorpayWebhook } from './routes/donations.ts';
 import { publicRouter } from './routes/public.ts';
 
-let dbReady = false;
+let dbReadyPromise: Promise<void> | null = null;
 
-export function ensureInitialized(): void {
-  if (!dbReady) {
-    initializeDatabase();
-    dbReady = true;
+export async function ensureInitialized(): Promise<void> {
+  if (!dbReadyPromise) {
+    dbReadyPromise = initializeDatabase();
   }
+  return dbReadyPromise;
 }
 
-export function createApiApp(): express.Express {
-  ensureInitialized();
+export async function createApiApp(): Promise<express.Express> {
+  await ensureInitialized();
 
   const app = express();
   app.set('trust proxy', 1);
