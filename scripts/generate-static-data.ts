@@ -32,6 +32,12 @@ const impactMetrics = db
 const donationTiers = db
   .prepare('SELECT * FROM donation_tiers WHERE is_active = 1 ORDER BY sort_order ASC, amount_paise ASC')
   .all();
+const galleryItems = db
+  .prepare('SELECT * FROM gallery_items WHERE is_published = 1 ORDER BY sort_order ASC, id DESC')
+  .all();
+const impactStories = db
+  .prepare('SELECT * FROM impact_stories WHERE is_published = 1 ORDER BY sort_order ASC, id DESC')
+  .all();
 const testimonials = db
   .prepare('SELECT * FROM testimonials WHERE is_approved = 1 ORDER BY sort_order ASC, id DESC')
   .all();
@@ -71,13 +77,15 @@ const bootstrapPayload = {
   impactMetrics,
   donationTiers,
   recentDonations,
-  galleryItems: [],
+  galleryItems,
+  impactStories,
   testimonials,
   faqs,
   paymentConfig: {
-    mode: 'sandbox' as const,
+    mode: 'upi_qr' as const,
     razorpayKeyId: null,
     currency: 'INR',
+    recurringEnabled: false,
   },
 };
 

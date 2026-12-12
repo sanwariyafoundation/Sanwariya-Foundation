@@ -8,6 +8,8 @@ interface ResilientImageProps {
   className?: string;
   fallbackLabel?: string;
   loading?: 'eager' | 'lazy';
+  width?: number;
+  height?: number;
 }
 
 export const ResilientImage: React.FC<ResilientImageProps> = ({
@@ -16,6 +18,8 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   className = 'w-full h-full object-cover',
   fallbackLabel,
   loading = 'lazy',
+  width = 1200,
+  height = 750,
 }) => {
   const [failed, setFailed] = useState(false);
 
@@ -26,12 +30,12 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   if (!src || !isSafeMediaUrl(src) || failed) {
     return (
       <div
-        className="w-full h-full flex flex-col items-center justify-center bg-[#EBE6DF] text-[#57534E] px-4 text-center"
+        className="w-full h-full flex flex-col items-center justify-center bg-[#EAF3EC] text-[#485951] px-4 text-center"
         role="img"
         aria-label={alt}
       >
-        <HeartHandshake className="w-7 h-7 text-[#063582]/70 mb-2" strokeWidth={1.5} />
-        <span className="text-xs font-medium text-[#57534E] line-clamp-2 max-w-[20ch]">
+        <HeartHandshake className="w-7 h-7 text-[#145C43]/70 mb-2" strokeWidth={1.5} />
+        <span className="text-xs font-medium text-[#485951] line-clamp-2 max-w-[20ch]">
           {fallbackLabel || alt}
         </span>
       </div>
@@ -50,6 +54,8 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
         <img
           src={src}
           alt={alt}
+          width={width}
+          height={height}
           loading={loading}
           decoding="async"
           referrerPolicy="no-referrer"
@@ -65,6 +71,8 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
     <img
       src={src}
       alt={alt}
+      width={width}
+      height={height}
       loading={loading}
       decoding="async"
       referrerPolicy="no-referrer"

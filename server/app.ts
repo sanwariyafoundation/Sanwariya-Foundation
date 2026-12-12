@@ -39,7 +39,12 @@ export async function createApiApp(): Promise<express.Express> {
       (req as express.Request & { rawBody?: Buffer }).rawBody = Buffer.isBuffer(req.body)
         ? req.body
         : Buffer.from(JSON.stringify(req.body || {}));
-      handleRazorpayWebhook(req, res);
+      void handleRazorpayWebhook(req, res).catch((err) => {
+        console.error('Unhandled Razorpay webhook error:', err);
+        if (!res.headersSent) {
+          res.status(500).json({ error: 'Webhook processing failed.' });
+        }
+      });
     }
   );
 

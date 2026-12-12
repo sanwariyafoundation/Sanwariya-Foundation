@@ -14,21 +14,22 @@ export const BRAND_ASSETS = {
 } as const;
 
 export const BRAND_COLORS = {
-  primary: '#063582',
-  primaryHover: '#04255C',
-  primaryTintBg: '#EFF6FF',
-  primaryTintBorder: '#BFDBFE',
-  secondary: '#C2410C',
-  secondaryBright: '#EA580C',
-  accent: '#D97706',
-  accentLight: '#FDE68A',
-  canvas: '#FAF7F2',
-  ink: '#1C1917',
+  primary: '#145C43',
+  primaryHover: '#0F4733',
+  primaryTintBg: '#E8F0E9',
+  primaryTintBorder: '#B7D4C7',
+  secondary: '#242B27',
+  accent: '#D6A84F',
+  accentLight: '#F3DFB1',
+  canvas: '#F8F6EF',
+  sage: '#E8F0E9',
+  softGrey: '#F2F3F1',
+  ink: '#242B27',
 } as const;
 
 export const BRAND_IDENTITY = {
   name: 'Sanwariya Foundation',
-  tagline: 'Together for a Better Tomorrow',
-  taglineHi: 'एक बेहतर कल के लिए साथ',
-  defaultTitle: 'Sanwariya Foundation | Together for a Better Tomorrow',
+  tagline: 'Together, We Can Make a Difference.',
+  taglineHi: 'सेवा • सहयोग • समर्पण',
+  defaultTitle: 'Sanwariya Foundation | Together, We Can Make a Difference.',
 } as const;

@@ -129,15 +129,15 @@ export const AdminPage: React.FC = () => {
   };
 
   if (loadingAuth) {
-    return <div className="min-h-screen bg-[#FBF9F5] flex items-center justify-center text-sm text-[#57534E]">Checking administrator session...</div>;
+    return <div className="min-h-screen bg-[#F8F6EF] flex items-center justify-center text-sm text-[#525B56]">Checking administrator session...</div>;
   }
 
   // First-run Bootstrap Setup OR Admin Login Gate
   if (!token || !adminUser) {
     const needsSetup = Boolean(authStatus?.needsSetup);
     return (
-      <div className="min-h-screen bg-[#FBF9F5] flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white border border-[#E5DFD5] rounded-xl p-6 sm:p-8 space-y-6">
+      <div className="min-h-screen bg-[#F8F6EF] flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white border border-[#D5DFD8] rounded-xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col items-center text-center space-y-2 pb-1">
             <BrandMark
               logoUrl={siteData?.settings.logo_url}
@@ -146,16 +146,16 @@ export const AdminPage: React.FC = () => {
               size="lg"
             />
             <div>
-              <h1 className="font-display text-xl font-semibold text-[#1C1917]">
+              <h1 className="font-display text-xl font-semibold text-[#242B27]">
                 {needsSetup ? 'Initial Administrator Setup' : 'Foundation Admin Console'}
               </h1>
-              <p className="text-xs text-[#57534E]">Sanwariya Foundation Administration</p>
+              <p className="text-xs text-[#525B56]">Sanwariya Foundation Administration</p>
             </div>
           </div>
 
           {needsSetup ? (
             <form onSubmit={handleSetup} className="space-y-4">
-              <p className="text-xs text-[#57534E] leading-relaxed bg-[#FBF9F5] border border-[#E5DFD5] rounded-lg p-3">
+              <p className="text-xs text-[#525B56] leading-relaxed bg-[#F8F6EF] border border-[#D5DFD8] rounded-lg p-3">
                 No administrator account exists yet. Claim the initial <strong>Super Administrator</strong> account below to lock setup and manage campaigns, donations, and website settings.
               </p>
               <div>
@@ -165,7 +165,7 @@ export const AdminPage: React.FC = () => {
                   required
                   value={setupForm.fullName}
                   onChange={(e) => setSetupForm({ ...setupForm, fullName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#D6CEBE] rounded-lg"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#D5DFD8] rounded-lg"
                 />
               </div>
               <div>
@@ -175,7 +175,7 @@ export const AdminPage: React.FC = () => {
                   required
                   value={setupForm.email}
                   onChange={(e) => setSetupForm({ ...setupForm, email: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#D6CEBE] rounded-lg"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#D5DFD8] rounded-lg"
                 />
               </div>
               <div>
@@ -186,14 +186,14 @@ export const AdminPage: React.FC = () => {
                   minLength={8}
                   value={setupForm.password}
                   onChange={(e) => setSetupForm({ ...setupForm, password: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#D6CEBE] rounded-lg"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#D5DFD8] rounded-lg"
                 />
               </div>
               {authError && <p className="text-xs text-[#DC2626]">{authError}</p>}
               <button
                 type="submit"
                 disabled={authSubmitting}
-                className="w-full py-2.5 px-4 rounded-lg bg-[#063582] hover:bg-[#04255C] text-white text-sm font-semibold"
+                className="w-full py-2.5 px-4 rounded-lg bg-[#145C43] hover:bg-[#0F4733] text-white text-sm font-semibold"
               >
                 {authSubmitting ? 'Creating Account...' : 'Create Super Admin Account'}
               </button>
@@ -208,7 +208,7 @@ export const AdminPage: React.FC = () => {
                     required
                     value={loginForm.email}
                     onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 text-sm border border-[#D6CEBE] rounded-lg"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#D5DFD8] rounded-lg"
                   />
                 </div>
               )}
@@ -221,14 +221,14 @@ export const AdminPage: React.FC = () => {
                   required
                   value={loginForm.password}
                   onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#D6CEBE] rounded-lg"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#D5DFD8] rounded-lg"
                 />
               </div>
               {authError && <p className="text-xs text-[#DC2626]">{authError}</p>}
               <button
                 type="submit"
                 disabled={authSubmitting}
-                className="w-full py-2.5 px-4 rounded-lg bg-[#063582] hover:bg-[#04255C] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-lg bg-[#145C43] hover:bg-[#0F4733] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
               >
                 <Lock className="w-4 h-4" />
                 {authSubmitting ? 'Signing In...' : 'Sign In to Admin Console'}
@@ -236,11 +236,11 @@ export const AdminPage: React.FC = () => {
             </form>
           )}
 
-          <div className="pt-3 border-t border-[#F3EFE7] text-center">
+          <div className="pt-3 border-t border-[#E8F0E9] text-center">
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="text-xs text-[#57534E] hover:text-[#1C1917] underline"
+              className="text-xs text-[#525B56] hover:text-[#242B27] underline"
             >
               Return to Public Website
             </button>
@@ -273,10 +273,10 @@ export const AdminPage: React.FC = () => {
   const visibleTabs = navGroups.filter((g) => !g.superOnly || isSuperAdmin);
 
   return (
-    <div className="min-h-screen bg-[#FBF9F5] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F8F6EF] flex flex-col lg:flex-row">
       {/* Sidebar */}
-      <aside className="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-[#E5DFD5] shrink-0 flex flex-col">
-        <div className="p-4 border-b border-[#E5DFD5] flex items-center justify-between gap-2">
+      <aside className="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-[#D5DFD8] shrink-0 flex flex-col">
+        <div className="p-4 border-b border-[#D5DFD8] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <BrandMark
               logoUrl={siteData?.settings.logo_url}
@@ -285,16 +285,16 @@ export const AdminPage: React.FC = () => {
               size="md"
             />
             <div className="min-w-0">
-              <p className="font-display text-sm font-semibold text-[#063582] truncate">
+              <p className="font-display text-sm font-semibold text-[#145C43] truncate">
                 Sanwariya Admin
               </p>
-              <p className="text-[11px] text-[#57534E] truncate">{adminUser.roleLabel}</p>
+              <p className="text-[11px] text-[#525B56] truncate">{adminUser.roleLabel}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="text-xs text-[#063582] font-medium hover:underline shrink-0"
+            className="text-xs text-[#145C43] font-medium hover:underline shrink-0"
           >
             Public Site
           </button>
@@ -310,8 +310,8 @@ export const AdminPage: React.FC = () => {
                 onClick={() => setActiveTab(item.id)}
                 className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                   active
-                    ? 'bg-[#063582] text-white'
-                    : 'text-[#57534E] hover:bg-[#F3EFE7] hover:text-[#1C1917]'
+                    ? 'bg-[#145C43] text-white'
+                    : 'text-[#525B56] hover:bg-[#E8F0E9] hover:text-[#242B27]'
                 }`}
               >
                 {item.icon}
@@ -321,8 +321,8 @@ export const AdminPage: React.FC = () => {
           })}
         </nav>
 
-        <div className="p-3 border-t border-[#E5DFD5] flex items-center justify-between gap-2 text-xs">
-          <span className="truncate text-[#57534E]">{adminUser.email}</span>
+        <div className="p-3 border-t border-[#D5DFD8] flex items-center justify-between gap-2 text-xs">
+          <span className="truncate text-[#525B56]">{adminUser.email}</span>
           <button
             type="button"
             onClick={() => void handleLogout()}

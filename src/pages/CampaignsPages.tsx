@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Heart, Search, Users } from 'lucide-react';
+import {
+  ArrowLeft,
+  Calendar,
+  Check,
+  Copy,
+  Heart,
+  Search,
+  Share2,
+  Users,
+} from 'lucide-react';
 import { CampaignCard } from '../components/CampaignCard';
 import { ResilientImage } from '../components/ResilientImage';
 import { useLanguage } from '../context/LanguageContext';
@@ -8,6 +17,7 @@ import { useSiteData } from '../context/SiteDataContext';
 import { getLocalizedCampaign } from '../i18n/campaignCopy';
 import type { Campaign, RecentDonationPublic } from '../types';
 import { formatDateShort, formatInrFromPaise } from '../utils/format';
+import { goToDonate } from '../utils/donateNav';
 
 export const CampaignsListPage: React.FC = () => {
   const { data } = useSiteData();
@@ -30,28 +40,28 @@ export const CampaignsListPage: React.FC = () => {
   });
 
   return (
-    <div className="bg-[#FAF7F2] min-h-[75vh]">
-      <section className="bg-white border-b border-[#E6DFD3] py-8 sm:py-10">
+    <div className="bg-[#F4F8F5] min-h-[75vh]">
+      <section className="bg-white border-b border-[#DCE6DF] py-7 sm:py-10">
         <div className="container-site">
           <div className="space-y-2 max-w-2xl">
             <p className="section-kicker">{t.campaigns.kicker}</p>
             <h1 className="heading-page">{t.campaigns.sectionHeading}</h1>
-            <p className="text-sm sm:text-base text-[#57534E]">{t.campaigns.sectionSubtext}</p>
+            <p className="text-sm sm:text-base text-[#485951]">{t.campaigns.sectionSubtext}</p>
           </div>
         </div>
       </section>
 
-      <section className="py-8 sm:py-12">
+      <section className="py-7 sm:py-12">
         <div className="container-site space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:overflow-visible sm:flex-wrap">
               <button
                 type="button"
                 onClick={() => setCategory('all')}
-                className={`px-3.5 py-2 min-h-[40px] rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   category === 'all'
-                    ? 'bg-[#063582] text-white'
-                    : 'bg-white border border-[#E6DFD3] text-[#57534E] hover:text-[#1C1917]'
+                    ? 'bg-[#145C43] text-white'
+                    : 'bg-white border border-[#DCE6DF] text-[#485951] hover:text-[#145C43]'
                 }`}
               >
                 {t.campaigns.allCategories}
@@ -61,10 +71,10 @@ export const CampaignsListPage: React.FC = () => {
                   key={cat.id}
                   type="button"
                   onClick={() => setCategory(cat.slug)}
-                  className={`px-3.5 py-2 min-h-[40px] rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                  className={`px-3.5 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     category === cat.slug
-                      ? 'bg-[#063582] text-white'
-                      : 'bg-white border border-[#E6DFD3] text-[#57534E] hover:text-[#1C1917]'
+                      ? 'bg-[#145C43] text-white'
+                      : 'bg-white border border-[#DCE6DF] text-[#485951] hover:text-[#145C43]'
                   }`}
                 >
                   {cat.name}
@@ -73,7 +83,7 @@ export const CampaignsListPage: React.FC = () => {
             </div>
 
             <div className="relative w-full md:w-72">
-              <Search className="w-4 h-4 text-[#78716C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#5B6D64] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={search}
@@ -87,10 +97,10 @@ export const CampaignsListPage: React.FC = () => {
 
           {filtered.length === 0 ? (
             <div className="card-surface p-10 text-center">
-              <p className="text-sm sm:text-base text-[#57534E]">{t.campaigns.noCampaigns}</p>
+              <p className="text-sm sm:text-base text-[#485951]">{t.campaigns.noCampaigns}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {filtered.map((campaign) => (
                 <CampaignCard key={campaign.id} campaign={campaign} />
               ))}
@@ -111,6 +121,7 @@ export const CampaignDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   const [supporters, setSupporters] = useState<RecentDonationPublic[]>([]);
   const [loading, setLoading] = useState(!cachedCampaign);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -157,9 +168,7 @@ export const CampaignDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 
   if (loading) {
     return (
-      <div className="container-site py-16 text-sm text-[#57534E]">
-        {t.outcomes.verifying}
-      </div>
+      <div className="container-site py-16 text-sm text-[#485951]">{t.outcomes.verifying}</div>
     );
   }
 
@@ -167,11 +176,7 @@ export const CampaignDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
     return (
       <div className="container-site py-16 text-center space-y-4">
         <h1 className="heading-section">{t.campaigns.noCampaigns}</h1>
-        <button
-          type="button"
-          onClick={() => navigate('/campaigns')}
-          className="btn-primary"
-        >
+        <button type="button" onClick={() => navigate('/campaigns')} className="btn-primary">
           {t.campaigns.backToList}
         </button>
       </div>
@@ -179,104 +184,82 @@ export const CampaignDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   }
 
   const localized = getLocalizedCampaign(campaign, lang);
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
+    `${localized.title} — Support Sanwariya Foundation: ${shareUrl}`
+  )}`;
+
+  const relatedCampaigns = (data?.campaigns || [])
+    .filter((c) => c.id !== campaign.id)
+    .slice(0, 3);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
 
   return (
-    <div className="py-8 sm:py-12 bg-[#FAF7F2]">
-      <div className="container-site space-y-6">
+    <div className="py-6 sm:py-10 lg:py-12 bg-[#F4F8F5]">
+      <div className="container-site space-y-6 sm:space-y-8">
         <button
           type="button"
           onClick={() => navigate('/campaigns')}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#57534E] hover:text-[#1C1917] min-h-[40px] cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#485951] hover:text-[#145C43] min-h-[44px] cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t.campaigns.backToList}</span>
         </button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Story & Clear 6-Question Structure */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="aspect-[16/10] w-full rounded-xl overflow-hidden border border-[#E6DFD3] bg-[#EBE6DF]">
-              <ResilientImage
-                src={campaign.image_url}
-                alt={localized.title}
-                fallbackLabel={localized.title}
-                loading="eager"
-              />
-            </div>
-
-            <div className="space-y-2.5">
-              <p className="section-kicker">{localized.categoryName}</p>
-              <h1 className="heading-page">{localized.title}</h1>
-              <p className="text-base text-[#57534E] leading-relaxed">{localized.shortDescription}</p>
-            </div>
-
-            <div className="card-surface p-5 sm:p-6 divide-y divide-[#F3EEE5]">
-              <div className="pb-4">
-                <h2 className="font-display text-lg font-semibold text-[#1C1917] mb-1">
-                  {t.campaigns.detailQuestions.whoTitle}
-                </h2>
-                <p className="text-sm sm:text-base text-[#57534E] leading-relaxed">
-                  {localized.who || t.campaigns.detailQuestions.whoDefault}
-                </p>
-              </div>
-              <div className="py-4">
-                <h2 className="font-display text-lg font-semibold text-[#1C1917] mb-1">
-                  {t.campaigns.detailQuestions.problemTitle}
-                </h2>
-                <p className="text-sm sm:text-base text-[#57534E] leading-relaxed">
-                  {localized.problem}
-                </p>
-              </div>
-              <div className="py-4">
-                <h2 className="font-display text-lg font-semibold text-[#1C1917] mb-1">
-                  {t.campaigns.detailQuestions.neededTitle}
-                </h2>
-                <p className="text-sm sm:text-base text-[#57534E] leading-relaxed">
-                  {localized.needed}
-                </p>
-              </div>
-              <div className="py-4">
-                <h2 className="font-display text-lg font-semibold text-[#1C1917] mb-1">
-                  {t.campaigns.detailQuestions.howUsedTitle}
-                </h2>
-                <p className="text-sm sm:text-base text-[#57534E] leading-relaxed">
-                  {localized.howUsed || t.campaigns.detailQuestions.howUsedDefault}
-                </p>
-              </div>
-              <div className="py-4">
-                <h2 className="font-display text-lg font-semibold text-[#1C1917] mb-1">
-                  {t.campaigns.detailQuestions.targetTitle}
-                </h2>
-                <p className="text-sm sm:text-base text-[#1C1917] font-mono font-semibold tabular-nums">
-                  {formatInrFromPaise(campaign.goal_amount_paise)}
-                </p>
-              </div>
-              <div className="pt-4">
-                <h2 className="font-display text-lg font-semibold text-[#1C1917] mb-1">
-                  {t.campaigns.detailQuestions.helpTitle}
-                </h2>
-                <p className="text-sm sm:text-base text-[#57534E] leading-relaxed">
-                  {t.campaigns.detailQuestions.helpDefault}
-                </p>
-              </div>
-            </div>
+        {/* Hero Photo & Headline visible immediately on Mobile before Donation & Story columns */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center bg-white border border-[#DCE6DF] rounded-2xl p-4 sm:p-6 shadow-xs">
+          <div className="lg:col-span-6 aspect-[16/10] w-full rounded-xl overflow-hidden border border-[#DCE6DF] bg-[#EAF3EC]">
+            <ResilientImage
+              src={campaign.image_url}
+              alt={localized.title}
+              fallbackLabel={localized.title}
+              loading="eager"
+            />
           </div>
 
-          {/* Right Donation Card */}
-          <aside className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
+          <div className="lg:col-span-6 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+              <p className="section-kicker">{localized.categoryName}</p>
+              {(campaign.start_date || campaign.end_date) && (
+                <span className="inline-flex items-center gap-1 text-[#5B6D64]">
+                  <Calendar className="w-3.5 h-3.5 text-[#145C43]" aria-hidden="true" />
+                  <span>
+                    {campaign.start_date ? formatDateShort(campaign.start_date) : 'Ongoing'}
+                    {campaign.end_date ? ` – ${formatDateShort(campaign.end_date)}` : ''}
+                  </span>
+                </span>
+              )}
+            </div>
+            <h1 className="heading-page">{localized.title}</h1>
+            <p className="text-sm sm:text-base text-[#485951] leading-relaxed">{localized.shortDescription}</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Donation Card: Shown FIRST below header on mobile (`order-1 lg:order-2`) */}
+          <aside className="lg:col-span-5 order-1 lg:order-2 space-y-5 lg:sticky lg:top-22">
             <div className="card-surface p-5 sm:p-6 space-y-5">
               <div>
-                <p className="text-xs font-medium text-[#78716C] mb-1">{t.campaigns.raised}</p>
-                <p className="font-mono text-3xl font-semibold text-[#063582] tabular-nums">
+                <p className="text-xs font-medium text-[#5B6D64] mb-1">{t.campaigns.raised}</p>
+                <p className="font-mono text-3xl font-semibold text-[#145C43] tabular-nums">
                   {formatInrFromPaise(campaign.raised_amount_paise)}
                 </p>
-                <p className="text-sm text-[#57534E] mt-1 tabular-nums">
+                <p className="text-sm text-[#485951] mt-1 tabular-nums">
                   {t.campaigns.goal}: {formatInrFromPaise(campaign.goal_amount_paise)} (
                   {campaign.progress_percent}%)
                 </p>
               </div>
 
-              <div className="w-full h-2.5 bg-[#EBE6DF] rounded-full overflow-hidden">
+              <div className="w-full h-2.5 bg-[#EAF3EC] rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full"
                   style={{
@@ -286,57 +269,85 @@ export const CampaignDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4 py-3 border-y border-[#F3EEE5] text-xs sm:text-sm">
+              <div className="grid grid-cols-2 gap-4 py-3 border-y border-[#EAF3EC] text-xs sm:text-sm">
                 <div>
-                  <span className="text-[#78716C] block">{t.campaigns.remaining}</span>
-                  <span className="font-mono font-semibold text-[#1C1917] tabular-nums">
+                  <span className="text-[#5B6D64] block">{t.campaigns.remaining}</span>
+                  <span className="font-mono font-semibold text-[#17241E] tabular-nums">
                     {formatInrFromPaise(campaign.remaining_amount_paise)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#78716C] block">{t.campaigns.verifiedDonors}</span>
-                  <span className="font-mono font-semibold text-[#1C1917] tabular-nums inline-flex items-center gap-1">
-                    <Users className="w-3.5 h-3.5 text-[#063582]" /> {campaign.verified_donor_count}
+                  <span className="text-[#5B6D64] block">{t.campaigns.verifiedDonors}</span>
+                  <span className="font-mono font-semibold text-[#17241E] tabular-nums inline-flex items-center gap-1">
+                    <Users className="w-3.5 h-3.5 text-[#145C43]" /> {campaign.verified_donor_count}
                   </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-2">
-                {[100, 200, 500, 1000].map((amt) => (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {[101, 251, 501, 1100].map((amt) => (
                   <button
                     key={amt}
                     type="button"
-                    onClick={() => navigate(`/donate?campaign=${campaign.id}&amount=${amt}`)}
-                    className="py-2.5 min-h-[42px] rounded-lg border border-[#D5CDBF] bg-[#FAF7F2] text-xs font-mono font-semibold text-[#1C1917] hover:bg-[#063582] hover:text-white hover:border-[#063582] transition-colors tabular-nums cursor-pointer"
+                    onClick={() => goToDonate(navigate, { campaignId: campaign.id, amountRupees: amt })}
+                    className="py-2.5 min-h-[44px] rounded-xl border border-[#DCE6DF] bg-[#F4F8F5] text-sm font-mono font-semibold text-[#17241E] hover:bg-[#145C43] hover:text-white hover:border-[#145C43] active:scale-[0.98] transition-all tabular-nums cursor-pointer"
                   >
-                    ₹{amt}
+                    ₹{amt.toLocaleString('en-IN')}
                   </button>
                 ))}
               </div>
 
-              <button
-                type="button"
-                onClick={() => navigate(`/donate?campaign=${campaign.id}`)}
-                className="btn-primary w-full !min-h-[48px] !text-base sm:!text-sm"
+              <a
+                href="/donate"
+                onClick={(e) => {
+                  e.preventDefault();
+                  goToDonate(navigate, { campaignId: campaign.id });
+                }}
+                className="btn-primary w-full !min-h-[48px] text-base sm:text-sm"
               >
                 <Heart className="w-4 h-4 fill-current" aria-hidden="true" />
                 <span>{t.campaigns.donateToThis}</span>
-              </button>
+              </a>
+
+              <div className="pt-2 border-t border-[#EAF3EC] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-[#5B6D64] font-medium inline-flex items-center gap-1.5">
+                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  {lang === 'hi' ? 'साझा करें:' : 'Share this cause:'}
+                </span>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={whatsappShareUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-2 min-h-[38px] inline-flex items-center rounded-lg border border-[#DCE6DF] bg-white hover:border-[#145C43] text-[#145C43] font-semibold"
+                  >
+                    WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className="inline-flex items-center gap-1 px-3 py-2 min-h-[38px] rounded-lg border border-[#DCE6DF] bg-white hover:border-[#145C43] text-[#17241E] font-medium cursor-pointer"
+                  >
+                    {copied ? <Check className="w-3 h-3 text-[#145C43]" /> : <Copy className="w-3 h-3" />}
+                    <span>{copied ? 'Copied' : 'Copy Link'}</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             {supporters.length > 0 && (
-              <div className="card-surface p-5 sm:p-6 space-y-3">
-                <h2 className="font-display text-lg font-semibold text-[#1C1917]">
+              <div className="card-surface p-5 sm:p-6 space-y-3 hidden lg:block">
+                <h2 className="font-display text-lg font-semibold text-[#17241E]">
                   {t.campaigns.recentSupporters}
                 </h2>
-                <div className="divide-y divide-[#F3EEE5]">
+                <div className="divide-y divide-[#EAF3EC]">
                   {supporters.map((s) => (
                     <div key={s.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
                       <div>
-                        <p className="font-medium text-[#1C1917]">{s.display_name}</p>
-                        <p className="text-xs text-[#78716C]">{formatDateShort(s.verified_at)}</p>
+                        <p className="font-medium text-[#17241E]">{s.display_name}</p>
+                        <p className="text-xs text-[#5B6D64]">{formatDateShort(s.verified_at)}</p>
                       </div>
-                      <span className="font-mono font-semibold text-[#063582] tabular-nums">
+                      <span className="font-mono font-semibold text-[#145C43] tabular-nums">
                         {formatInrFromPaise(s.amount_paise)}
                       </span>
                     </div>
@@ -345,7 +356,95 @@ export const CampaignDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               </div>
             )}
           </aside>
+
+          {/* Left Story & Clear 6-Question Structure */}
+          <div className="lg:col-span-7 order-2 lg:order-1 space-y-6">
+            <div className="card-surface p-5 sm:p-6 divide-y divide-[#EAF3EC]">
+              <div className="pb-4">
+                <h2 className="font-display text-lg font-semibold text-[#17241E] mb-1">
+                  {t.campaigns.detailQuestions.whoTitle}
+                </h2>
+                <p className="text-sm sm:text-base text-[#485951] leading-relaxed">
+                  {localized.who || t.campaigns.detailQuestions.whoDefault}
+                </p>
+              </div>
+              <div className="py-4">
+                <h2 className="font-display text-lg font-semibold text-[#17241E] mb-1">
+                  {t.campaigns.detailQuestions.problemTitle}
+                </h2>
+                <p className="text-sm sm:text-base text-[#485951] leading-relaxed">
+                  {localized.problem}
+                </p>
+              </div>
+              <div className="py-4">
+                <h2 className="font-display text-lg font-semibold text-[#17241E] mb-1">
+                  {t.campaigns.detailQuestions.neededTitle}
+                </h2>
+                <p className="text-sm sm:text-base text-[#485951] leading-relaxed">
+                  {localized.needed}
+                </p>
+              </div>
+              <div className="py-4">
+                <h2 className="font-display text-lg font-semibold text-[#17241E] mb-1">
+                  {t.campaigns.detailQuestions.howUsedTitle}
+                </h2>
+                <p className="text-sm sm:text-base text-[#485951] leading-relaxed">
+                  {localized.howUsed || t.campaigns.detailQuestions.howUsedDefault}
+                </p>
+              </div>
+              <div className="py-4">
+                <h2 className="font-display text-lg font-semibold text-[#17241E] mb-1">
+                  {t.campaigns.detailQuestions.targetTitle}
+                </h2>
+                <p className="text-sm sm:text-base text-[#17241E] font-mono font-semibold tabular-nums">
+                  {formatInrFromPaise(campaign.goal_amount_paise)}
+                </p>
+              </div>
+              <div className="pt-4">
+                <h2 className="font-display text-lg font-semibold text-[#17241E] mb-1">
+                  {t.campaigns.detailQuestions.helpTitle}
+                </h2>
+                <p className="text-sm sm:text-base text-[#485951] leading-relaxed">
+                  {t.campaigns.detailQuestions.helpDefault}
+                </p>
+              </div>
+            </div>
+
+            {supporters.length > 0 && (
+              <div className="card-surface p-5 space-y-3 lg:hidden">
+                <h2 className="font-display text-lg font-semibold text-[#17241E]">
+                  {t.campaigns.recentSupporters}
+                </h2>
+                <div className="divide-y divide-[#EAF3EC]">
+                  {supporters.map((s) => (
+                    <div key={s.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
+                      <div>
+                        <p className="font-medium text-[#17241E]">{s.display_name}</p>
+                        <p className="text-xs text-[#5B6D64]">{formatDateShort(s.verified_at)}</p>
+                      </div>
+                      <span className="font-mono font-semibold text-[#145C43] tabular-nums">
+                        {formatInrFromPaise(s.amount_paise)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
+
+        {relatedCampaigns.length > 0 && (
+          <div className="pt-6 border-t border-[#DCE6DF] space-y-5">
+            <h2 className="heading-section">
+              {lang === 'hi' ? 'अन्य सक्रिय अभियान' : 'Other Active Campaigns'}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {relatedCampaigns.map((rel) => (
+                <CampaignCard key={rel.id} campaign={rel} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

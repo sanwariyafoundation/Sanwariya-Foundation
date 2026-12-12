@@ -95,7 +95,7 @@ function drawRichText(
   } = {}
 ): void {
   const fontSize = options.fontSize ?? 10;
-  const color = options.color ?? '#1C1917';
+  const color = options.color ?? '#242B27';
   const lineGap = options.lineGap ?? 3;
   const segs = splitMarkdownBoldAndScripts(text);
   if (segs.length === 0) {
@@ -168,13 +168,13 @@ function drawLogoMark(
     }
   }
 
-  // Minimal clean royal-navy monogram only if asset files are unexpectedly missing
+  // Minimal clean Deep Forest Green monogram only if asset files are unexpectedly missing
   doc.save();
-  doc.roundedRect(x, y, fitW, fitH, 6).fill('#063582');
+  doc.roundedRect(x, y, fitW, fitH, 6).fill('#145C43');
   doc
     .font('Helvetica-Bold')
     .fontSize(Math.max(10, Math.round(fitH * 0.4)))
-    .fillColor('#FAF7F2')
+    .fillColor('#F8F6EF')
     .text('SF', x, y + fitH * 0.28, { width: fitW, align: 'center' });
   doc.restore();
 }
@@ -224,7 +224,7 @@ export function buildDocumentPdfBuffer(
     doc
       .font(fonts.hasNoto ? 'SF-SerifBold' : 'Helvetica-Bold')
       .fontSize(14)
-      .fillColor('#063582')
+      .fillColor('#145C43')
       .text(info.org_name, textStartX, 40, { width: contentW - logoFitW - 150 });
 
     const headerSubParts: string[] = [];
@@ -238,15 +238,15 @@ export function buildDocumentPdfBuffer(
       .text(
         headerSubParts.length > 0
           ? headerSubParts.join(' · ')
-          : 'Together for a Better Tomorrow · Official Foundation Documentation',
+          : 'Together, We Can Make a Difference · Official Foundation Documentation',
         textStartX,
         58,
         { width: contentW - logoFitW - 146 }
       );
 
     // Top-right Document ID & Status Badge
-    const badgeColor = isPublished ? '#063582' : '#B45309';
-    const badgeBg = isPublished ? '#EFF6FF' : '#FFFBEB';
+    const badgeColor = isPublished ? '#145C43' : '#B45309';
+    const badgeBg = isPublished ? '#E8F0E9' : '#FFFBEB';
     const badgeText = isPublished ? 'PUBLISHED' : 'UNPUBLISHED DRAFT';
     doc.save();
     doc.roundedRect(pageW - 182, 40, 130, 32, 4).fillAndStroke(badgeBg, badgeColor);
@@ -260,11 +260,11 @@ export function buildDocumentPdfBuffer(
       .text(badgeText, pageW - 178, 57, { width: 122, align: 'center' });
     doc.restore();
 
-    // Dual-tone brand accent divider line (Royal Navy + Saffron)
+    // Dual-tone brand accent divider line (Deep Forest Green + Muted Gold)
     const dividerY = useFullLogo ? 94 : 86;
     doc.save();
-    doc.rect(52, dividerY, contentW * 0.72, 1.5).fill('#063582');
-    doc.rect(52 + contentW * 0.72, dividerY, contentW * 0.28, 1.5).fill('#EA580C');
+    doc.rect(52, dividerY, contentW * 0.72, 1.5).fill('#145C43');
+    doc.rect(52 + contentW * 0.72, dividerY, contentW * 0.28, 1.5).fill('#D6A84F');
     doc.restore();
 
     doc.y = dividerY + 12;
@@ -274,7 +274,7 @@ export function buildDocumentPdfBuffer(
       x: 52,
       width: contentW,
       fontSize: 17,
-      color: '#1C1917',
+      color: '#242B27',
       serifHeading: true,
       boldDefault: true,
       lineGap: 2,
@@ -336,7 +336,7 @@ export function buildDocumentPdfBuffer(
           .moveTo(52, doc.y + 4)
           .lineTo(pageW - 52, doc.y + 4)
           .lineWidth(0.6)
-          .stroke('#E6DFD3');
+          .stroke('#D5DFD8');
         doc.y += 12;
         i++;
         continue;
@@ -374,14 +374,14 @@ export function buildDocumentPdfBuffer(
 
             if (isHeader) {
               doc.save();
-              doc.rect(52, startY, contentW, estHeight).fill('#F3EEE5');
+              doc.rect(52, startY, contentW, estHeight).fill('#E8F0E9');
               doc.restore();
             }
 
             row.forEach((cell, cIdx) => {
               const cx = 52 + cIdx * colW;
               doc.save();
-              doc.rect(cx, startY, colW, estHeight).lineWidth(0.5).stroke('#D5CDBF');
+              doc.rect(cx, startY, colW, estHeight).lineWidth(0.5).stroke('#D5DFD8');
               doc.restore();
 
               doc.y = startY + 6;
@@ -389,7 +389,7 @@ export function buildDocumentPdfBuffer(
                 x: cx + 6,
                 width: colW - 12,
                 fontSize: 8.5,
-                color: '#1C1917',
+                color: '#242B27',
                 boldDefault: isHeader,
                 lineGap: 2,
               });
@@ -409,7 +409,7 @@ export function buildDocumentPdfBuffer(
           x: 52,
           width: contentW,
           fontSize: 14,
-          color: '#063582',
+          color: '#145C43',
           serifHeading: true,
           boldDefault: true,
           lineGap: 2,
@@ -426,7 +426,7 @@ export function buildDocumentPdfBuffer(
           x: 52,
           width: contentW,
           fontSize: 11.5,
-          color: '#063582',
+          color: '#145C43',
           serifHeading: true,
           boldDefault: true,
           lineGap: 2,
@@ -443,7 +443,7 @@ export function buildDocumentPdfBuffer(
           x: 52,
           width: contentW,
           fontSize: 10.2,
-          color: '#1C1917',
+          color: '#242B27',
           boldDefault: true,
           lineGap: 2,
         });
@@ -460,14 +460,14 @@ export function buildDocumentPdfBuffer(
         doc.save();
         doc.rect(58, boxY, 8, 8).lineWidth(0.8).stroke('#57534E');
         if (checked) {
-          doc.moveTo(60, boxY + 4).lineTo(62, boxY + 6).lineTo(65, boxY + 2).stroke('#063582');
+          doc.moveTo(60, boxY + 4).lineTo(62, boxY + 6).lineTo(65, boxY + 2).stroke('#145C43');
         }
         doc.restore();
         drawRichText(doc, line.slice(6).trim(), fonts, {
           x: 72,
           width: contentW - 20,
           fontSize: 9.5,
-          color: '#1C1917',
+          color: '#242B27',
           lineGap: 2.5,
         });
         doc.moveDown(0.15);
@@ -479,13 +479,13 @@ export function buildDocumentPdfBuffer(
       if (line.startsWith('- ') || line.startsWith('* ')) {
         ensureSpace(doc, 18);
         doc.save();
-        doc.circle(60, doc.y + 5, 1.8).fill('#063582');
+        doc.circle(60, doc.y + 5, 1.8).fill('#145C43');
         doc.restore();
         drawRichText(doc, line.slice(2).trim(), fonts, {
           x: 69,
           width: contentW - 17,
           fontSize: 9.5,
-          color: '#1C1917',
+          color: '#242B27',
           lineGap: 2.5,
         });
         doc.moveDown(0.15);
@@ -501,14 +501,14 @@ export function buildDocumentPdfBuffer(
         doc
           .font(fonts.hasNoto ? 'SF-SansBold' : 'Helvetica-Bold')
           .fontSize(9.5)
-          .fillColor('#063582')
+          .fillColor('#145C43')
           .text(numMatch[1], 54, curY, { width: 18 });
         doc.y = curY;
         drawRichText(doc, numMatch[2], fonts, {
           x: 72,
           width: contentW - 20,
           fontSize: 9.5,
-          color: '#1C1917',
+          color: '#242B27',
           lineGap: 2.5,
         });
         doc.moveDown(0.15);
@@ -522,7 +522,7 @@ export function buildDocumentPdfBuffer(
         x: 52,
         width: contentW,
         fontSize: 9.8,
-        color: '#1C1917',
+        color: '#242B27',
         lineGap: 3,
       });
       doc.moveDown(0.2);
@@ -540,7 +540,7 @@ export function buildDocumentPdfBuffer(
         .moveTo(52, footerY - 6)
         .lineTo(pageW - 52, footerY - 6)
         .lineWidth(0.6)
-        .stroke('#E6DFD3');
+        .stroke('#DDE5DF');
 
       doc
         .font(fonts.hasNoto ? 'SF-Sans' : 'Helvetica')
@@ -566,10 +566,48 @@ export function buildDocumentPdfBuffer(
   });
 }
 
+function twoDigitToWords(num: number): string {
+  const ones = [
+    '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+    'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+    'Seventeen', 'Eighteen', 'Nineteen',
+  ];
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  if (num < 20) return ones[num];
+  return `${tens[Math.floor(num / 10)]}${num % 10 ? ` ${ones[num % 10]}` : ''}`;
+}
+
+function integerToIndianWords(n: number): string {
+  if (n === 0) return 'Zero';
+  const parts: string[] = [];
+  const crore = Math.floor(n / 10000000);
+  const lakh = Math.floor((n % 10000000) / 100000);
+  const thousand = Math.floor((n % 100000) / 1000);
+  const hundred = Math.floor((n % 1000) / 100);
+  const rest = n % 100;
+
+  if (crore > 0) parts.push(`${crore >= 100 ? integerToIndianWords(crore) : twoDigitToWords(crore)} Crore`);
+  if (lakh > 0) parts.push(`${twoDigitToWords(lakh)} Lakh`);
+  if (thousand > 0) parts.push(`${twoDigitToWords(thousand)} Thousand`);
+  if (hundred > 0) parts.push(`${twoDigitToWords(hundred)} Hundred`);
+  if (rest > 0) parts.push(twoDigitToWords(rest));
+  return parts.join(' ').trim();
+}
+
+export function numberToIndianRupeesWords(amountPaise: number): string {
+  const safePaise = Math.max(0, Math.round(amountPaise));
+  const rupees = Math.floor(safePaise / 100);
+  const paise = safePaise % 100;
+  const rupeePart = `Rupees ${integerToIndianWords(rupees)}`;
+  if (paise === 0) return `${rupeePart} Only`;
+  return `${rupeePart} and ${twoDigitToWords(paise)} Paise Only`;
+}
+
 export function generateDonationReceiptPdfBuffer(
   record: {
     receiptNumber: string;
     donorName: string;
+    donorAddress?: string;
     amountPaise: number;
     campaignTitle: string;
     transactionRef: string;
@@ -584,6 +622,7 @@ export function generateDonationReceiptPdfBuffer(
     currency: 'INR',
     maximumFractionDigits: 2,
   }).format(record.amountPaise / 100);
+  const amountWords = numberToIndianRupeesWords(record.amountPaise);
 
   const taxDisclosure = info.tax_exemption_verified
     ? `Section 80G Status: Verified (${info.status_80g}). ${info.tax_exemption_note}`
@@ -605,7 +644,8 @@ export function generateDonationReceiptPdfBuffer(
 | **Verification Status** | ${record.verificationStatus || 'Verified'} |
 | **Donation Date & Time** | ${record.donationDate} |
 | **Donor Name** | ${record.donorName} |
-| **Verified Amount** | ${inrFormatted} |
+${record.donorAddress ? `| **Donor Address** | ${record.donorAddress} |\n` : ''}| **Verified Amount** | ${inrFormatted} |
+| **Amount in Words** | ${amountWords} |
 | **Campaign / Designated Fund** | ${record.campaignTitle} |
 | **Transaction Reference** | ${record.transactionRef} |
 | **Payment Method** | ${record.paymentMethod} |
@@ -615,7 +655,9 @@ export function generateDonationReceiptPdfBuffer(
 ## Statutory & Acknowledgement Note
 ${taxDisclosure}
 
-Registered Office: ${info.office_address || '[Pending administrator configuration]'}
+**Authorised Signatory:** ${info.authorised_signatory || 'Foundation Treasurer / Authorised Signatory'} (${info.org_name})  
+**Registered Office:** ${info.office_address || '[Pending administrator configuration]'}  
+Verify this receipt anytime at ${info.website_domain ? `${info.website_domain}/verify-receipt` : '/verify-receipt'}.
 `;
 
   return buildDocumentPdfBuffer(

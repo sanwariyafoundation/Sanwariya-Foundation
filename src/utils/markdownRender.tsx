@@ -21,7 +21,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
 
     if (tok.startsWith('**') && tok.endsWith('**') && tok.length > 4) {
       return (
-        <strong key={key} className="font-semibold text-[#1C1917]">
+        <strong key={key} className="font-semibold text-[#242B27]">
           {tok.slice(2, -2)}
         </strong>
       );
@@ -31,7 +31,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
       return (
         <code
           key={key}
-          className="px-1.5 py-0.5 rounded bg-[#F3EEE5] text-[#1C1917] font-mono text-[0.9em]"
+          className="px-1.5 py-0.5 rounded bg-[#E8F0E9] text-[#242B27] font-mono text-[0.9em]"
         >
           {tok.slice(1, -1)}
         </code>
@@ -49,7 +49,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
             href={href}
             target={isExternal ? '_blank' : undefined}
             rel={isExternal ? 'noopener noreferrer' : undefined}
-            className="text-[#063582] underline underline-offset-4 hover:text-[#04255C] font-medium"
+            className="text-[#145C43] underline underline-offset-4 hover:text-[#0F4733] font-medium"
           >
             {linkMatch[1]}
           </a>
@@ -76,7 +76,7 @@ export const MarkdownDocument: React.FC<{ content: string }> = ({ content }) => 
     }
 
     if (trimmed === '---' || trimmed === '***') {
-      nodes.push(<hr key={`hr-${i}`} className="border-[#E6DFD3] my-5" />);
+      nodes.push(<hr key={`hr-${i}`} className="border-[#D5DFD8] my-5" />);
       i++;
       continue;
     }
@@ -101,22 +101,22 @@ export const MarkdownDocument: React.FC<{ content: string }> = ({ content }) => 
       if (rows.length > 0) {
         const [head, ...body] = rows;
         nodes.push(
-          <div key={`tbl-${tableStart}`} className="overflow-x-auto my-4 border border-[#E6DFD3] rounded-lg">
+          <div key={`tbl-${tableStart}`} className="overflow-x-auto my-4 border border-[#D5DFD8] rounded-lg">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#FAF7F2] border-b border-[#E6DFD3]">
+              <thead className="bg-[#F8F6EF] border-b border-[#D5DFD8]">
                 <tr>
                   {head.map((cell, cIdx) => (
-                    <th key={cIdx} className="px-3.5 py-2.5 font-semibold text-[#1C1917]">
+                    <th key={cIdx} className="px-3.5 py-2.5 font-semibold text-[#242B27]">
                       {renderInline(cell, `th-${tableStart}-${cIdx}`)}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F3EEE5]">
+              <tbody className="divide-y divide-[#E8F0E9]">
                 {body.map((row, rIdx) => (
                   <tr key={rIdx} className="bg-white">
                     {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="px-3.5 py-2.5 text-[#57534E] align-top">
+                      <td key={cIdx} className="px-3.5 py-2.5 text-[#525B56] align-top">
                         {renderInline(cell, `td-${tableStart}-${rIdx}-${cIdx}`)}
                       </td>
                     ))}
@@ -134,7 +134,7 @@ export const MarkdownDocument: React.FC<{ content: string }> = ({ content }) => 
       nodes.push(
         <h2
           key={`h1-${i}`}
-          className="font-display text-xl sm:text-2xl font-semibold text-[#1C1917] pt-3 pb-1"
+          className="font-display text-xl sm:text-2xl font-semibold text-[#242B27] pt-3 pb-1"
         >
           {renderInline(trimmed.slice(2).trim(), `h1-${i}`)}
         </h2>
@@ -147,7 +147,7 @@ export const MarkdownDocument: React.FC<{ content: string }> = ({ content }) => 
       nodes.push(
         <h3
           key={`h2-${i}`}
-          className="font-display text-lg font-semibold text-[#063582] pt-4 pb-1 border-b border-[#F3EEE5]"
+          className="font-display text-lg font-semibold text-[#145C43] pt-4 pb-1 border-b border-[#E8F0E9]"
         >
           {renderInline(trimmed.slice(3).trim(), `h2-${i}`)}
         </h3>
@@ -158,7 +158,7 @@ export const MarkdownDocument: React.FC<{ content: string }> = ({ content }) => 
 
     if (trimmed.startsWith('### ')) {
       nodes.push(
-        <h4 key={`h3-${i}`} className="font-sans text-sm sm:text-base font-semibold text-[#1C1917] pt-3">
+        <h4 key={`h3-${i}`} className="font-sans text-sm sm:text-base font-semibold text-[#242B27] pt-3">
           {renderInline(trimmed.slice(4).trim(), `h3-${i}`)}
         </h4>
       );
@@ -191,7 +191,7 @@ export const MarkdownDocument: React.FC<{ content: string }> = ({ content }) => 
         }
       }
       nodes.push(
-        <ul key={`ul-${listStart}`} className="space-y-1.5 pl-1 my-2.5 text-sm sm:text-base text-[#57534E]">
+        <ul key={`ul-${listStart}`} className="space-y-1.5 pl-1 my-2.5 text-sm sm:text-base text-[#525B56]">
           {items.map((item, idx) => (
             <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
               {item.checked !== undefined ? (
@@ -199,14 +199,14 @@ export const MarkdownDocument: React.FC<{ content: string }> = ({ content }) => 
                   aria-hidden="true"
                   className={`mt-1 w-4 h-4 rounded border shrink-0 inline-flex items-center justify-center text-[10px] ${
                     item.checked
-                      ? 'bg-[#063582] border-[#063582] text-white'
-                      : 'border-[#A8A29E] bg-white'
+                      ? 'bg-[#145C43] border-[#145C43] text-white'
+                      : 'border-[#9FB0A5] bg-white'
                   }`}
                 >
                   {item.checked ? '✓' : ''}
                 </span>
               ) : (
-                <span aria-hidden="true" className="mt-2.5 w-1.5 h-1.5 rounded-full bg-[#063582] shrink-0" />
+                <span aria-hidden="true" className="mt-2.5 w-1.5 h-1.5 rounded-full bg-[#145C43] shrink-0" />
               )}
               <span>{renderInline(item.text, `li-${listStart}-${idx}`)}</span>
             </li>
@@ -229,7 +229,7 @@ export const MarkdownDocument: React.FC<{ content: string }> = ({ content }) => 
       nodes.push(
         <ol
           key={`ol-${listStart}`}
-          className="list-decimal list-outside pl-5 space-y-1.5 my-2.5 text-sm sm:text-base text-[#57534E]"
+          className="list-decimal list-outside pl-5 space-y-1.5 my-2.5 text-sm sm:text-base text-[#525B56]"
         >
           {items.map((text, idx) => (
             <li key={idx} className="leading-relaxed pl-1">
@@ -242,7 +242,7 @@ export const MarkdownDocument: React.FC<{ content: string }> = ({ content }) => 
     }
 
     nodes.push(
-      <p key={`p-${i}`} className="text-sm sm:text-base text-[#57534E] leading-relaxed my-2">
+      <p key={`p-${i}`} className="text-sm sm:text-base text-[#525B56] leading-relaxed my-2">
         {renderInline(trimmed, `p-${i}`)}
       </p>
     );

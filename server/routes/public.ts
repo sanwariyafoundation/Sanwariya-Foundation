@@ -42,6 +42,9 @@ publicRouter.get('/bootstrap', (_req, res) => {
   const galleryItems = db
     .prepare('SELECT * FROM gallery_items WHERE is_published = 1 ORDER BY sort_order ASC, id DESC')
     .all();
+  const impactStories = db
+    .prepare('SELECT * FROM impact_stories WHERE is_published = 1 ORDER BY sort_order ASC, id DESC')
+    .all();
   const testimonials = db
     .prepare('SELECT * FROM testimonials WHERE is_approved = 1 ORDER BY sort_order ASC, id DESC')
     .all();
@@ -84,12 +87,14 @@ publicRouter.get('/bootstrap', (_req, res) => {
     donationTiers,
     recentDonations,
     galleryItems,
+    impactStories,
     testimonials,
     faqs,
     paymentConfig: {
-      mode: razorpayConfigured ? 'razorpay' : 'sandbox',
+      mode: razorpayConfigured ? 'razorpay' : 'upi_qr',
       razorpayKeyId: razorpayConfigured ? process.env.RAZORPAY_KEY_ID : null,
       currency: 'INR',
+      recurringEnabled: false,
     },
   });
 });
@@ -176,12 +181,24 @@ publicRouter.get('/transparency', (_req, res) => {
 });
 
 publicRouter.post('/contact', rateLimit('public_contact', 10, 15 * 60 * 1000), (req, res) => {
+  const honeypot = String(req.body?.website || '').trim();
+  if (honeypot) {
+    res.status(200).json({ ok: true, message: 'Your message has been received by Sanwariya Foundation.' });
+    return;
+  }
+
   const name = String(req.body?.name || '').trim();
   const email = String(req.body?.email || '').trim();
   const phone = String(req.body?.phone || '').trim();
   const subject = String(req.body?.subject || '').trim();
+  const reason = String(req.body?.reason || '').trim().slice(0, 120);
   const message = String(req.body?.message || '').trim();
+  const consentProvided = req.body?.consentAccepted;
 
+  if (consentProvided === false) {
+    res.status(400).json({ error: 'Please accept the privacy consent to send your message.' });
+    return;
+  }
   if (name.length < 2 || name.length > 120) {
     res.status(400).json({ error: 'Please provide your full name.' });
     return;
@@ -206,11 +223,11 @@ publicRouter.post('/contact', rateLimit('public_contact', 10, 15 * 60 * 1000), (
   const info = db
     .prepare(
       `
-      INSERT INTO contact_messages (name, email, phone, subject, message)
-      VALUES (?, ?, ?, ?, ?)
+      INSERT INTO contact_messages (name, email, phone, subject, reason, message, consent_accepted)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
     `
     )
-    .run(name, email.toLowerCase(), phone, subject, message);
+    .run(name, email.toLowerCase(), phone, subject, reason, message, consentProvided === false ? 0 : 1);
 
   res.status(201).json({
     ok: true,
@@ -220,14 +237,28 @@ publicRouter.post('/contact', rateLimit('public_contact', 10, 15 * 60 * 1000), (
 });
 
 publicRouter.post('/volunteers', rateLimit('public_volunteer', 10, 15 * 60 * 1000), (req, res) => {
+  const honeypot = String(req.body?.website || '').trim();
+  if (honeypot) {
+    res.status(200).json({ ok: true, message: 'Thank you for volunteering with Sanwariya Foundation.' });
+    return;
+  }
+
   const fullName = String(req.body?.fullName || '').trim();
   const email = String(req.body?.email || '').trim();
   const phone = String(req.body?.phone || '').trim();
   const city = String(req.body?.city || '').trim();
+  const state = String(req.body?.state || '').trim().slice(0, 100);
+  const age = String(req.body?.age || '').trim().slice(0, 10);
   const interestArea = String(req.body?.interestArea || '').trim();
+  const skills = String(req.body?.skills || '').trim().slice(0, 250);
   const availability = String(req.body?.availability || '').trim();
   const message = String(req.body?.message || '').trim();
+  const consentProvided = req.body?.consentAccepted;
 
+  if (consentProvided === false) {
+    res.status(400).json({ error: 'Please confirm your volunteer declaration and privacy consent.' });
+    return;
+  }
   if (fullName.length < 2 || fullName.length > 120) {
     res.status(400).json({ error: 'Please enter your full name.' });
     return;
@@ -240,15 +271,31 @@ publicRouter.post('/volunteers', rateLimit('public_volunteer', 10, 15 * 60 * 100
     res.status(400).json({ error: 'Please provide a valid mobile or phone number.' });
     return;
   }
+  if (age && (!/^\d{1,3}$/.test(age) || Number(age) < 14 || Number(age) > 100)) {
+    res.status(400).json({ error: 'Please provide a valid age (14–100).' });
+    return;
+  }
 
   const info = db
     .prepare(
       `
-      INSERT INTO volunteers (full_name, email, phone, city, interest_area, availability, message)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO volunteers (full_name, email, phone, city, state, age, interest_area, skills, availability, message, consent_accepted)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `
     )
-    .run(fullName, email ? email.toLowerCase() : '', phone, city, interestArea, availability, message);
+    .run(
+      fullName,
+      email ? email.toLowerCase() : '',
+      phone,
+      city,
+      state,
+      age,
+      interestArea,
+      skills,
+      availability,
+      message,
+      consentProvided === false ? 0 : 1
+    );
 
   res.status(201).json({
     ok: true,

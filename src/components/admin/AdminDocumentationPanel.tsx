@@ -113,11 +113,11 @@ async function downloadWithBearer(apiPath: string, token: string, filename: stri
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  published: 'bg-[#EFF6FF] text-[#063582] border-[#BFDBFE]',
+  published: 'bg-[#E8F0E9] text-[#145C43] border-[#C7DDD1]',
   approved: 'bg-[#ECFEFF] text-[#155E75] border-[#A5F3FC]',
   needs_legal_review: 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]',
   needs_information: 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]',
-  draft: 'bg-[#F5F5F4] text-[#57534E] border-[#E7E5E4]',
+  draft: 'bg-[#F5F5F4] text-[#525B56] border-[#E7E5E4]',
   archived: 'bg-[#F5F5F4] text-[#78716C] border-[#E7E5E4]',
 };
 
@@ -392,17 +392,17 @@ export const AdminDocumentationPanel: React.FC<{
   );
 
   if (loading && !infoForm) {
-    return <p className="text-sm text-[#57534E]">Loading official documentation &amp; compliance console...</p>;
+    return <p className="text-sm text-[#525B56]">Loading official documentation &amp; compliance console...</p>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-[#1C1917]">
+          <h1 className="font-display text-2xl font-semibold text-[#242B27]">
             Official Documentation &amp; Compliance
           </h1>
-          <p className="text-xs sm:text-sm text-[#57534E]">
+          <p className="text-xs sm:text-sm text-[#525B56]">
             Central foundation identity, 14 public policies, 13 operational templates, 11 email templates, branded A4 PDFs, and confidential statutory records.
           </p>
         </div>
@@ -413,8 +413,8 @@ export const AdminDocumentationPanel: React.FC<{
             onClick={() => setSubTab('library')}
             className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
               subTab === 'library'
-                ? 'bg-[#063582] text-white border-[#063582]'
-                : 'bg-white text-[#57534E] border-[#E5DFD5] hover:text-[#1C1917]'
+                ? 'bg-[#145C43] text-white border-[#145C43]'
+                : 'bg-white text-[#525B56] border-[#D5DFD8] hover:text-[#242B27]'
             }`}
           >
             Documents Library ({docs.length})
@@ -424,8 +424,8 @@ export const AdminDocumentationPanel: React.FC<{
             onClick={() => setSubTab('identity')}
             className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
               subTab === 'identity'
-                ? 'bg-[#063582] text-white border-[#063582]'
-                : 'bg-white text-[#57534E] border-[#E5DFD5] hover:text-[#1C1917]'
+                ? 'bg-[#145C43] text-white border-[#145C43]'
+                : 'bg-white text-[#525B56] border-[#D5DFD8] hover:text-[#242B27]'
             }`}
           >
             Central Info {missingGlobal.length > 0 ? `(${missingGlobal.length} pending)` : '✓'}
@@ -435,8 +435,8 @@ export const AdminDocumentationPanel: React.FC<{
             onClick={() => setSubTab('statutory')}
             className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
               subTab === 'statutory'
-                ? 'bg-[#063582] text-white border-[#063582]'
-                : 'bg-white text-[#57534E] border-[#E5DFD5] hover:text-[#1C1917]'
+                ? 'bg-[#145C43] text-white border-[#145C43]'
+                : 'bg-white text-[#525B56] border-[#D5DFD8] hover:text-[#242B27]'
             }`}
           >
             Statutory Checklist ({checklist.length})
@@ -448,7 +448,7 @@ export const AdminDocumentationPanel: React.FC<{
         <div
           className={`rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 ${
             banner.type === 'ok'
-              ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#063582]'
+              ? 'bg-[#E8F0E9] border-[#C7DDD1] text-[#145C43]'
               : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
           }`}
         >
@@ -461,13 +461,13 @@ export const AdminDocumentationPanel: React.FC<{
 
       {/* SUB-TAB 1: CENTRAL FOUNDATION IDENTITY */}
       {subTab === 'identity' && infoForm && (
-        <form onSubmit={handleSaveFoundationInfo} className="bg-white border border-[#E5DFD5] rounded-xl p-5 sm:p-6 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#F3EEE5]">
+        <form onSubmit={handleSaveFoundationInfo} className="bg-white border border-[#D5DFD8] rounded-xl p-5 sm:p-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E4ECE6]">
             <div>
-              <h2 className="font-display text-lg font-semibold text-[#1C1917]">
+              <h2 className="font-display text-lg font-semibold text-[#242B27]">
                 Central Foundation Identity Configuration
               </h2>
-              <p className="text-xs text-[#57534E]">
+              <p className="text-xs text-[#525B56]">
                 Single source of truth used across all 38 policy documents, templates, donation receipts, and generated PDFs. Leave unverified items blank rather than entering placeholders.
               </p>
             </div>
@@ -476,7 +476,7 @@ export const AdminDocumentationPanel: React.FC<{
                 type="button"
                 disabled={regeneratingPdfs}
                 onClick={() => void handleRegeneratePdfs()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D5CDBF] bg-[#FAF7F2] text-xs font-semibold text-[#1C1917] hover:bg-[#F3EEE5] shrink-0"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D5DFD8] bg-[#F8F6EF] text-xs font-semibold text-[#242B27] hover:bg-[#E4ECE6] shrink-0"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${regeneratingPdfs ? 'animate-spin' : ''}`} />
                 <span>{regeneratingPdfs ? 'Regenerating...' : 'Regenerate All 38 PDFs'}</span>
@@ -498,91 +498,91 @@ export const AdminDocumentationPanel: React.FC<{
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">Official Foundation Name *</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Official Foundation Name *</label>
               <input
                 type="text"
                 value={infoForm.org_name}
                 onChange={(e) => setInfoForm({ ...infoForm, org_name: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">Website Domain (e.g. https://...)</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Website Domain (e.g. https://...)</label>
               <input
                 type="text"
                 placeholder="https://sanwariyafoundation.org"
                 value={infoForm.website_domain}
                 onChange={(e) => setInfoForm({ ...infoForm, website_domain: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">Official Contact Email</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Official Contact Email</label>
               <input
                 type="email"
                 value={infoForm.contact_email}
                 onChange={(e) => setInfoForm({ ...infoForm, contact_email: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">Official Contact Phone</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Official Contact Phone</label>
               <input
                 type="text"
                 value={infoForm.contact_phone}
                 onChange={(e) => setInfoForm({ ...infoForm, contact_phone: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">Support / Contact Hours</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Support / Contact Hours</label>
               <input
                 type="text"
                 placeholder="Mon–Sat, 10:00 AM – 6:00 PM IST"
                 value={infoForm.contact_hours}
                 onChange={(e) => setInfoForm({ ...infoForm, contact_hours: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">Legal Structure (Trust / Society / Sec 8)</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Legal Structure (Trust / Society / Sec 8)</label>
               <input
                 type="text"
                 placeholder="e.g. Public Charitable Trust / Section 8 Company"
                 value={infoForm.legal_structure}
                 onChange={(e) => setInfoForm({ ...infoForm, legal_structure: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block font-semibold text-[#1C1917] mb-1">Registered Office Address</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Registered Office Address</label>
               <textarea
                 rows={2}
                 value={infoForm.office_address}
                 onChange={(e) => setInfoForm({ ...infoForm, office_address: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block font-semibold text-[#1C1917] mb-1">Correspondence Address (if different)</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Correspondence Address (if different)</label>
               <textarea
                 rows={2}
                 value={infoForm.correspondence_address}
                 onChange={(e) => setInfoForm({ ...infoForm, correspondence_address: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">Registration Number / CIN / Trust Deed Ref</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Registration Number / CIN / Trust Deed Ref</label>
               <input
                 type="text"
                 value={infoForm.registration_number}
                 onChange={(e) => setInfoForm({ ...infoForm, registration_number: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg font-mono"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg font-mono"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">
+              <label className="block font-semibold text-[#242B27] mb-1">
                 Organisation PAN <span className="text-[#92400E] font-normal">(Internal Only — Excluded from Public Policies)</span>
               </label>
               <input
@@ -590,61 +590,61 @@ export const AdminDocumentationPanel: React.FC<{
                 maxLength={10}
                 value={infoForm.pan_number}
                 onChange={(e) => setInfoForm({ ...infoForm, pan_number: e.target.value.toUpperCase() })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg font-mono uppercase"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg font-mono uppercase"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">12A / 12AB Status</label>
+              <label className="block font-semibold text-[#242B27] mb-1">12A / 12AB Status</label>
               <input
                 type="text"
                 value={infoForm.status_12a_12ab}
                 onChange={(e) => setInfoForm({ ...infoForm, status_12a_12ab: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">80G Approval Status</label>
+              <label className="block font-semibold text-[#242B27] mb-1">80G Approval Status</label>
               <input
                 type="text"
                 value={infoForm.status_80g}
                 onChange={(e) => setInfoForm({ ...infoForm, status_80g: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">FCRA Status</label>
+              <label className="block font-semibold text-[#242B27] mb-1">FCRA Status</label>
               <input
                 type="text"
                 value={infoForm.status_fcra}
                 onChange={(e) => setInfoForm({ ...infoForm, status_fcra: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">Grievance Officer Name &amp; Contact</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Grievance Officer Name &amp; Contact</label>
               <input
                 type="text"
                 value={infoForm.grievance_contact}
                 onChange={(e) => setInfoForm({ ...infoForm, grievance_contact: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">Authorised Signatory Name &amp; Designation</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Authorised Signatory Name &amp; Designation</label>
               <input
                 type="text"
                 value={infoForm.authorised_signatory}
                 onChange={(e) => setInfoForm({ ...infoForm, authorised_signatory: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div>
-              <label className="block font-semibold text-[#1C1917] mb-1">Public Registration Summary Line</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Public Registration Summary Line</label>
               <input
                 type="text"
                 value={infoForm.legal_registration_summary}
                 onChange={(e) => setInfoForm({ ...infoForm, legal_registration_summary: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
             <div className="md:col-span-2 flex items-center gap-2.5 pt-1">
@@ -653,19 +653,19 @@ export const AdminDocumentationPanel: React.FC<{
                 type="checkbox"
                 checked={infoForm.tax_exemption_verified}
                 onChange={(e) => setInfoForm({ ...infoForm, tax_exemption_verified: e.target.checked })}
-                className="w-4 h-4 accent-[#063582]"
+                className="w-4 h-4 accent-[#145C43]"
               />
-              <label htmlFor="tax_verified_chk" className="text-xs font-medium text-[#1C1917]">
+              <label htmlFor="tax_verified_chk" className="text-xs font-medium text-[#242B27]">
                 Section 80G / 12AB Tax Exemption Verified (enable ONLY when active government certificate is verified)
               </label>
             </div>
             <div className="md:col-span-2">
-              <label className="block font-semibold text-[#1C1917] mb-1">Public Receipt Disclosure Note</label>
+              <label className="block font-semibold text-[#242B27] mb-1">Public Receipt Disclosure Note</label>
               <textarea
                 rows={2}
                 value={infoForm.tax_exemption_note}
                 onChange={(e) => setInfoForm({ ...infoForm, tax_exemption_note: e.target.value })}
-                className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
               />
             </div>
           </div>
@@ -675,7 +675,7 @@ export const AdminDocumentationPanel: React.FC<{
               <button
                 type="submit"
                 disabled={savingInfo}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#063582] text-white text-xs font-semibold hover:bg-[#04255C]"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#145C43] text-white text-xs font-semibold hover:bg-[#0F4733]"
               >
                 <Save className="w-4 h-4" />
                 <span>{savingInfo ? 'Saving...' : 'Save Central Foundation Info'}</span>
@@ -690,7 +690,7 @@ export const AdminDocumentationPanel: React.FC<{
       {/* SUB-TAB 2: OFFICIAL DOCUMENTS LIBRARY (38) */}
       {subTab === 'library' && (
         <div className="space-y-4">
-          <div className="bg-white border border-[#E5DFD5] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white border border-[#D5DFD8] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap gap-1.5">
               {(
                 [
@@ -706,8 +706,8 @@ export const AdminDocumentationPanel: React.FC<{
                   onClick={() => setCatFilter(tab.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     catFilter === tab.id
-                      ? 'bg-[#063582] text-white'
-                      : 'bg-[#FAF7F2] text-[#57534E] hover:text-[#1C1917]'
+                      ? 'bg-[#145C43] text-white'
+                      : 'bg-[#F8F6EF] text-[#525B56] hover:text-[#242B27]'
                   }`}
                 >
                   {tab.label}
@@ -719,7 +719,7 @@ export const AdminDocumentationPanel: React.FC<{
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-1.5 text-xs border border-[#D6CEBE] rounded-lg bg-white"
+                className="px-3 py-1.5 text-xs border border-[#D5DFD8] rounded-lg bg-white"
               >
                 <option value="all">All Statuses</option>
                 <option value="needs_legal_review">Needs Legal Review</option>
@@ -734,15 +734,15 @@ export const AdminDocumentationPanel: React.FC<{
                 placeholder="Search code or title..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="px-3 py-1.5 text-xs border border-[#D6CEBE] rounded-lg w-48"
+                className="px-3 py-1.5 text-xs border border-[#D5DFD8] rounded-lg w-48"
               />
             </div>
           </div>
 
-          <div className="bg-white border border-[#E5DFD5] rounded-xl overflow-hidden">
+          <div className="bg-white border border-[#D5DFD8] rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#FAF7F2] border-b border-[#E5DFD5] text-[#57534E]">
+                <thead className="bg-[#F8F6EF] border-b border-[#D5DFD8] text-[#525B56]">
                   <tr>
                     <th className="py-3 px-4 font-semibold">Doc ID</th>
                     <th className="py-3 px-4 font-semibold">Title &amp; Purpose</th>
@@ -751,10 +751,10 @@ export const AdminDocumentationPanel: React.FC<{
                     <th className="py-3 px-4 font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F3EEE5]">
+                <tbody className="divide-y divide-[#E4ECE6]">
                   {filteredDocs.map((doc) => (
-                    <tr key={doc.doc_code} className="hover:bg-[#FAF7F2]/60">
-                      <td className="py-3 px-4 font-mono font-semibold text-[#063582] whitespace-nowrap align-top">
+                    <tr key={doc.doc_code} className="hover:bg-[#F8F6EF]/60">
+                      <td className="py-3 px-4 font-mono font-semibold text-[#145C43] whitespace-nowrap align-top">
                         {doc.doc_code}
                         {doc.custom_pdf_path && (
                           <span className="block mt-1 text-[10px] font-sans font-normal text-[#92400E]">
@@ -763,8 +763,8 @@ export const AdminDocumentationPanel: React.FC<{
                         )}
                       </td>
                       <td className="py-3 px-4 align-top max-w-md">
-                        <p className="font-semibold text-[#1C1917] text-sm">{doc.title}</p>
-                        <p className="text-[#57534E] mt-0.5 line-clamp-2">{doc.short_description}</p>
+                        <p className="font-semibold text-[#242B27] text-sm">{doc.title}</p>
+                        <p className="text-[#525B56] mt-0.5 line-clamp-2">{doc.short_description}</p>
                         {doc.missing_fields.length > 0 && doc.status !== 'published' && (
                           <p className="mt-1 text-[11px] text-[#B45309]">
                             Missing Central Info: {doc.missing_fields.slice(0, 3).join(', ')}
@@ -792,7 +792,7 @@ export const AdminDocumentationPanel: React.FC<{
                           <button
                             type="button"
                             onClick={() => setPreviewDoc(doc)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D5CDBF] bg-white hover:bg-[#FAF7F2] text-[#1C1917]"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D5DFD8] bg-white hover:bg-[#F8F6EF] text-[#242B27]"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Preview</span>
@@ -800,7 +800,7 @@ export const AdminDocumentationPanel: React.FC<{
                           <button
                             type="button"
                             onClick={() => void openEditor(doc.doc_code)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D5CDBF] bg-white hover:bg-[#FAF7F2] text-[#063582] font-medium"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D5DFD8] bg-white hover:bg-[#F8F6EF] text-[#145C43] font-medium"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                             <span>Edit</span>
@@ -816,7 +816,7 @@ export const AdminDocumentationPanel: React.FC<{
                                 setBanner({ type: 'err', text: e instanceof Error ? e.message : 'PDF error' })
                               )
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#063582] text-white hover:bg-[#04255C]"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#145C43] text-white hover:bg-[#0F4733]"
                           >
                             <Download className="w-3.5 h-3.5" />
                             <span>PDF</span>
@@ -835,7 +835,7 @@ export const AdminDocumentationPanel: React.FC<{
       {/* SUB-TAB 3: STATUTORY COMPLIANCE CHECKLIST (13 — CONFIDENTIAL) */}
       {subTab === 'statutory' && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-[#063582]/30 bg-[#EFF6FF] p-4 flex items-start gap-3 text-xs text-[#063582]">
+          <div className="rounded-xl border border-[#145C43]/30 bg-[#E8F0E9] p-4 flex items-start gap-3 text-xs text-[#145C43]">
             <Lock className="w-4 h-4 shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold">Confidential Internal Compliance Tracker</p>
@@ -854,16 +854,16 @@ export const AdminDocumentationPanel: React.FC<{
                 isPublicApproved: item.is_public_approved === 1,
               };
               return (
-                <div key={item.id} className="bg-white border border-[#E5DFD5] rounded-xl p-4 sm:p-5 space-y-3">
+                <div key={item.id} className="bg-white border border-[#D5DFD8] rounded-xl p-4 sm:p-5 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                     <div>
-                      <span className="font-mono text-[11px] font-semibold text-[#063582]">
+                      <span className="font-mono text-[11px] font-semibold text-[#145C43]">
                         {item.item_key}
                       </span>
-                      <h3 className="font-display text-base font-semibold text-[#1C1917]">
+                      <h3 className="font-display text-base font-semibold text-[#242B27]">
                         {item.title}
                       </h3>
-                      <p className="text-xs text-[#57534E]">{item.description}</p>
+                      <p className="text-xs text-[#525B56]">{item.description}</p>
                     </div>
                     {item.uploaded_file_path && (
                       <button
@@ -877,7 +877,7 @@ export const AdminDocumentationPanel: React.FC<{
                             setBanner({ type: 'err', text: e instanceof Error ? e.message : 'Download error' })
                           )
                         }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#063582] text-xs font-semibold text-[#063582] hover:bg-[#EFF6FF] shrink-0"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#145C43] text-xs font-semibold text-[#145C43] hover:bg-[#E8F0E9] shrink-0"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Download ({item.uploaded_original_name || 'File'})</span>
@@ -885,9 +885,9 @@ export const AdminDocumentationPanel: React.FC<{
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs pt-2 border-t border-[#F3EEE5]">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs pt-2 border-t border-[#E4ECE6]">
                     <div>
-                      <label className="block text-[#57534E] mb-1">Status</label>
+                      <label className="block text-[#525B56] mb-1">Status</label>
                       <select
                         value={edit.status}
                         onChange={(e) =>
@@ -896,7 +896,7 @@ export const AdminDocumentationPanel: React.FC<{
                             [item.id]: { ...edit, status: e.target.value },
                           })
                         }
-                        className="w-full px-2.5 py-2 border border-[#D6CEBE] rounded-lg bg-white"
+                        className="w-full px-2.5 py-2 border border-[#D5DFD8] rounded-lg bg-white"
                       >
                         <option value="pending_upload">Pending Upload</option>
                         <option value="available">Available / Uploaded</option>
@@ -906,7 +906,7 @@ export const AdminDocumentationPanel: React.FC<{
                       </select>
                     </div>
                     <div className="md:col-span-2">
-                      <label className="block text-[#57534E] mb-1">Certificate / Reference Note</label>
+                      <label className="block text-[#525B56] mb-1">Certificate / Reference Note</label>
                       <input
                         type="text"
                         placeholder="Certificate ref no. or review notes"
@@ -917,11 +917,11 @@ export const AdminDocumentationPanel: React.FC<{
                             [item.id]: { ...edit, referenceNote: e.target.value },
                           })
                         }
-                        className="w-full px-2.5 py-2 border border-[#D6CEBE] rounded-lg"
+                        className="w-full px-2.5 py-2 border border-[#D5DFD8] rounded-lg"
                       />
                     </div>
                     <div>
-                      <label className="block text-[#57534E] mb-1">Expiry / Renewal Date</label>
+                      <label className="block text-[#525B56] mb-1">Expiry / Renewal Date</label>
                       <input
                         type="text"
                         placeholder="YYYY-MM-DD"
@@ -932,14 +932,14 @@ export const AdminDocumentationPanel: React.FC<{
                             [item.id]: { ...edit, expiryDate: e.target.value },
                           })
                         }
-                        className="w-full px-2.5 py-2 border border-[#D6CEBE] rounded-lg"
+                        className="w-full px-2.5 py-2 border border-[#D5DFD8] rounded-lg"
                       />
                     </div>
                   </div>
 
                   {isSuperAdmin && (
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                      <label className="inline-flex items-center gap-2 text-xs text-[#57534E]">
+                      <label className="inline-flex items-center gap-2 text-xs text-[#525B56]">
                         <input
                           type="checkbox"
                           checked={edit.isPublicApproved}
@@ -949,13 +949,13 @@ export const AdminDocumentationPanel: React.FC<{
                               [item.id]: { ...edit, isPublicApproved: e.target.checked },
                             })
                           }
-                          className="accent-[#063582]"
+                          className="accent-[#145C43]"
                         />
                         <span>Approved for public compliance summary (never auto-exposes confidential files)</span>
                       </label>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D5CDBF] bg-[#FAF7F2] text-xs font-medium text-[#1C1917] hover:bg-[#F3EEE5] cursor-pointer">
+                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D5DFD8] bg-[#F8F6EF] text-xs font-medium text-[#242B27] hover:bg-[#E4ECE6] cursor-pointer">
                           <Upload className="w-3.5 h-3.5" />
                           <span>Upload PDF/Scan</span>
                           <input
@@ -971,7 +971,7 @@ export const AdminDocumentationPanel: React.FC<{
                         <button
                           type="button"
                           onClick={() => void handleSaveChecklistItem(item.id)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#063582] text-white text-xs font-semibold hover:bg-[#04255C]"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#145C43] text-white text-xs font-semibold hover:bg-[#0F4733]"
                         >
                           <Save className="w-3.5 h-3.5" />
                           <span>Save Record</span>
@@ -989,13 +989,13 @@ export const AdminDocumentationPanel: React.FC<{
       {/* PREVIEW MODAL */}
       {previewDoc && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl border border-[#E5DFD5] max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E5DFD5] flex items-center justify-between gap-3 bg-[#FAF7F2]">
+          <div className="bg-white rounded-xl border border-[#D5DFD8] max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#D5DFD8] flex items-center justify-between gap-3 bg-[#F8F6EF]">
               <div>
-                <p className="font-mono text-xs text-[#063582] font-semibold">
+                <p className="font-mono text-xs text-[#145C43] font-semibold">
                   {previewDoc.doc_code} · v{previewDoc.version} · {previewDoc.status.replace(/_/g, ' ').toUpperCase()}
                 </p>
-                <h3 className="font-display text-lg font-semibold text-[#1C1917]">{previewDoc.title}</h3>
+                <h3 className="font-display text-lg font-semibold text-[#242B27]">{previewDoc.title}</h3>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -1005,7 +1005,7 @@ export const AdminDocumentationPanel: React.FC<{
                     setCopiedCode(previewDoc.doc_code);
                     setTimeout(() => setCopiedCode(null), 2000);
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D5CDBF] bg-white text-xs font-medium"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D5DFD8] bg-white text-xs font-medium"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>{copiedCode === previewDoc.doc_code ? 'Copied' : 'Copy Text'}</span>
@@ -1017,7 +1017,7 @@ export const AdminDocumentationPanel: React.FC<{
                     setPreviewDoc(null);
                     void openEditor(code);
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#063582] text-white text-xs font-semibold"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#145C43] text-white text-xs font-semibold"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>Edit</span>
@@ -1025,7 +1025,7 @@ export const AdminDocumentationPanel: React.FC<{
                 <button
                   type="button"
                   onClick={() => setPreviewDoc(null)}
-                  className="p-1.5 text-[#57534E] hover:text-[#1C1917]"
+                  className="p-1.5 text-[#525B56] hover:text-[#242B27]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1041,13 +1041,13 @@ export const AdminDocumentationPanel: React.FC<{
       {/* DOCUMENT EDITOR + VERSION HISTORY MODAL */}
       {editCode && editDoc && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl border border-[#E5DFD5] max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E5DFD5] flex items-center justify-between gap-3 bg-[#FAF7F2]">
+          <div className="bg-white rounded-xl border border-[#D5DFD8] max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#D5DFD8] flex items-center justify-between gap-3 bg-[#F8F6EF]">
               <div>
-                <p className="font-mono text-xs text-[#063582] font-semibold">
+                <p className="font-mono text-xs text-[#145C43] font-semibold">
                   Editing {editDoc.doc_code} · Current Version v{editDoc.version}
                 </p>
-                <h3 className="font-display text-lg font-semibold text-[#1C1917]">{editDoc.title}</h3>
+                <h3 className="font-display text-lg font-semibold text-[#242B27]">{editDoc.title}</h3>
               </div>
               <button
                 type="button"
@@ -1055,7 +1055,7 @@ export const AdminDocumentationPanel: React.FC<{
                   setEditCode(null);
                   setEditDoc(null);
                 }}
-                className="p-1.5 text-[#57534E] hover:text-[#1C1917]"
+                className="p-1.5 text-[#525B56] hover:text-[#242B27]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1077,21 +1077,21 @@ export const AdminDocumentationPanel: React.FC<{
               <form onSubmit={handleSaveDocument} className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="md:col-span-2">
-                    <label className="block font-semibold text-[#1C1917] mb-1">Document Title</label>
+                    <label className="block font-semibold text-[#242B27] mb-1">Document Title</label>
                     <input
                       type="text"
                       required
                       value={editForm.title}
                       onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                      className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg text-sm"
+                      className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-[#1C1917] mb-1">Workflow Status</label>
+                    <label className="block font-semibold text-[#242B27] mb-1">Workflow Status</label>
                     <select
                       value={editForm.status}
                       onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
-                      className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg bg-white text-sm"
+                      className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg bg-white text-sm"
                     >
                       <option value="draft">Draft</option>
                       <option value="needs_information">Needs Information</option>
@@ -1108,18 +1108,18 @@ export const AdminDocumentationPanel: React.FC<{
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#1C1917] mb-1">Short Summary</label>
+                  <label className="block font-semibold text-[#242B27] mb-1">Short Summary</label>
                   <input
                     type="text"
                     value={editForm.shortDescription}
                     onChange={(e) => setEditForm({ ...editForm, shortDescription: e.target.value })}
-                    className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                    className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="font-semibold text-[#1C1917]">
+                    <label className="font-semibold text-[#242B27]">
                       Editable Markdown Source (`/docs/sources/{editDoc.doc_code}.md`)
                     </label>
                     <span className="text-[11px] text-[#78716C]">
@@ -1130,26 +1130,26 @@ export const AdminDocumentationPanel: React.FC<{
                     rows={14}
                     value={editForm.contentMarkdown}
                     onChange={(e) => setEditForm({ ...editForm, contentMarkdown: e.target.value })}
-                    className="w-full px-3.5 py-3 border border-[#D6CEBE] rounded-lg font-mono text-xs leading-relaxed"
+                    className="w-full px-3.5 py-3 border border-[#D5DFD8] rounded-lg font-mono text-xs leading-relaxed"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                   <div className="md:col-span-2">
-                    <label className="block font-semibold text-[#1C1917] mb-1">Revision Note (logged in version history)</label>
+                    <label className="block font-semibold text-[#242B27] mb-1">Revision Note (logged in version history)</label>
                     <input
                       type="text"
                       placeholder="e.g. Updated grievance officer contact after board resolution"
                       value={editForm.revisionNote}
                       onChange={(e) => setEditForm({ ...editForm, revisionNote: e.target.value })}
-                      className="w-full px-3 py-2 border border-[#D6CEBE] rounded-lg"
+                      className="w-full px-3 py-2 border border-[#D5DFD8] rounded-lg"
                     />
                   </div>
                   <div className="flex justify-end">
                     <button
                       type="submit"
                       disabled={savingDoc}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#063582] text-white font-semibold hover:bg-[#04255C]"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#145C43] text-white font-semibold hover:bg-[#0F4733]"
                     >
                       <Save className="w-4 h-4" />
                       <span>{savingDoc ? 'Saving & Syncing PDF...' : 'Save Revision & Sync PDF'}</span>
@@ -1159,13 +1159,13 @@ export const AdminDocumentationPanel: React.FC<{
               </form>
 
               {/* Custom Replacement PDF Controls */}
-              <div className="rounded-xl border border-[#E5DFD5] bg-[#FAF7F2] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="rounded-xl border border-[#D5DFD8] bg-[#F8F6EF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div className="space-y-0.5">
-                  <p className="font-semibold text-[#1C1917] flex items-center gap-1.5">
-                    <FileText className="w-4 h-4 text-[#063582]" />
+                  <p className="font-semibold text-[#242B27] flex items-center gap-1.5">
+                    <FileText className="w-4 h-4 text-[#145C43]" />
                     <span>PDF Version Control ({editDoc.custom_pdf_path ? 'Custom Signed PDF Active' : 'Auto-Generated Branded A4 PDF Active'})</span>
                   </p>
-                  <p className="text-[#57534E]">
+                  <p className="text-[#525B56]">
                     Upload a signed/stamped PDF replacement or download the auto-generated A4 PDF.
                   </p>
                 </div>
@@ -1179,11 +1179,11 @@ export const AdminDocumentationPanel: React.FC<{
                         `${editDoc.doc_code}-${editDoc.slug}.pdf`
                       )
                     }
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D5CDBF] bg-white font-medium"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D5DFD8] bg-white font-medium"
                   >
                     <Download className="w-3.5 h-3.5" /> Download Active PDF
                   </button>
-                  <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#063582] bg-white text-[#063582] font-medium cursor-pointer">
+                  <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#145C43] bg-white text-[#145C43] font-medium cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{uploadingPdf ? 'Uploading...' : 'Upload Replacement PDF'}</span>
                     <input
@@ -1210,21 +1210,21 @@ export const AdminDocumentationPanel: React.FC<{
 
               {/* Version History */}
               <div className="space-y-2">
-                <h4 className="font-semibold text-xs text-[#1C1917] flex items-center gap-1.5">
-                  <History className="w-4 h-4 text-[#063582]" />
+                <h4 className="font-semibold text-xs text-[#242B27] flex items-center gap-1.5">
+                  <History className="w-4 h-4 text-[#145C43]" />
                   <span>Version History ({editVersions.length})</span>
                 </h4>
-                <div className="border border-[#E5DFD5] rounded-lg divide-y divide-[#F3EEE5] text-xs max-h-48 overflow-y-auto">
+                <div className="border border-[#D5DFD8] rounded-lg divide-y divide-[#E4ECE6] text-xs max-h-48 overflow-y-auto">
                   {editVersions.map((ver) => (
                     <div key={ver.id} className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="font-mono font-semibold text-[#063582]">v{ver.version}</span>
+                        <span className="font-mono font-semibold text-[#145C43]">v{ver.version}</span>
                         <span className="mx-2 text-[#A8A29E]">·</span>
-                        <span className="font-medium text-[#1C1917]">{ver.revision_note}</span>
+                        <span className="font-medium text-[#242B27]">{ver.revision_note}</span>
                         <span className="block text-[11px] text-[#78716C]">By {ver.edited_by}</span>
                       </div>
                       <div className="text-right">
-                        <span className="inline-block px-2 py-0.5 rounded bg-[#FAF7F2] border border-[#E5DFD5] text-[10px]">
+                        <span className="inline-block px-2 py-0.5 rounded bg-[#F8F6EF] border border-[#D5DFD8] text-[10px]">
                           {ver.status.replace(/_/g, ' ')}
                         </span>
                         <span className="block text-[10px] text-[#78716C] mt-0.5">{ver.created_at}</span>

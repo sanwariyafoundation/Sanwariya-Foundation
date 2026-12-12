@@ -14,28 +14,28 @@ import type { PublicPolicyDoc } from '../types';
 import { formatDateShort } from '../utils/format';
 import { MarkdownDocument } from '../utils/markdownRender';
 
-function getStatusBadge(status: string, lang: 'en' | 'hi') {
+function getStatusMeta(status: string, lang: 'en' | 'hi') {
   if (status === 'published') {
     return {
       label: lang === 'hi' ? 'प्रकाशित नीति' : 'Published',
-      cls: 'bg-[#EFF6FF] text-[#063582] border-[#BFDBFE]',
+      cls: 'text-[#145C43]',
     };
   }
   if (status === 'needs_information') {
     return {
       label: lang === 'hi' ? 'अप्रकाशित ड्राफ्ट (जानकारी लंबित)' : 'Unpublished Draft · Info Needed',
-      cls: 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]',
+      cls: 'text-[#92400E]',
     };
   }
   if (status === 'needs_legal_review') {
     return {
       label: lang === 'hi' ? 'ड्राफ्ट · कानूनी समीक्षा शेष' : 'Draft · Legal Review Required',
-      cls: 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]',
+      cls: 'text-[#92400E]',
     };
   }
   return {
     label: lang === 'hi' ? 'प्रारूप (ड्राफ्ट)' : 'Draft',
-    cls: 'bg-[#F5F5F4] text-[#57534E] border-[#E7E5E4]',
+    cls: 'text-[#485951]',
   };
 }
 
@@ -86,8 +86,8 @@ export const PoliciesDirectoryPage: React.FC = () => {
   const anyDrafts = docs.some((d) => !d.is_published);
 
   return (
-    <div className="bg-[#FAF7F2] min-h-[75vh]">
-      <section className="bg-white border-b border-[#E6DFD3] py-8 sm:py-10">
+    <div className="bg-[#F4F8F5] min-h-[75vh]">
+      <section className="bg-white border-b border-[#DCE6DF] py-7 sm:py-10">
         <div className="container-site space-y-2 max-w-3xl">
           <p className="section-kicker">{t.footer.legalPolicies}</p>
           <h1 className="heading-page">
@@ -95,7 +95,7 @@ export const PoliciesDirectoryPage: React.FC = () => {
               ? 'संस्था की नीतियां, नियम एवं सार्वजनिक प्रपत्र'
               : 'Foundation Policies, Governance & Public Forms'}
           </h1>
-          <p className="text-sm sm:text-base text-[#57534E] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#485951] leading-relaxed">
             {lang === 'hi'
               ? 'साँवरिया फाउंडेशन की सभी सार्वजनिक नीतियां, पारदर्शिता नियम और स्वयंसेवक/सहमति प्रपत्र यहाँ पढ़ने और पीडीएफ (PDF) में डाउनलोड करने के लिए उपलब्ध हैं।'
               : 'Read and download official Sanwariya Foundation policies, donor safeguards, grievance procedures, and public volunteer/consent forms.'}
@@ -103,10 +103,10 @@ export const PoliciesDirectoryPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="py-8 sm:py-10">
+      <section className="py-7 sm:py-10">
         <div className="container-site space-y-8">
           {anyDrafts && (
-            <div className="rounded-xl border border-[#F59E0B]/50 bg-[#FFFBEB] p-4 sm:p-5 flex items-start gap-3 text-sm text-[#92400E]">
+            <div className="rounded-2xl border border-[#F59E0B]/50 bg-[#FFFBEB] p-4 sm:p-5 flex items-start gap-3 text-sm text-[#92400E]">
               <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-[#B45309]" />
               <div className="space-y-1">
                 <p className="font-semibold">
@@ -124,54 +124,55 @@ export const PoliciesDirectoryPage: React.FC = () => {
           )}
 
           {loading ? (
-            <p className="text-sm text-[#57534E]">Loading foundation policies...</p>
+            <p className="text-sm text-[#485951]">Loading foundation policies...</p>
           ) : error ? (
             <div className="card-surface p-6 text-sm text-[#B91C1C]">{error}</div>
           ) : (
             <>
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-4">
-                  <h2 className="font-display text-xl font-semibold text-[#1C1917]">
+                  <h2 className="font-display text-xl font-semibold text-[#17241E]">
                     {lang === 'hi' ? 'सार्वजनिक नीतियां (14)' : `Public Policies (${publicPolicies.length})`}
                   </h2>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {publicPolicies.map((doc) => {
-                    const badge = getStatusBadge(doc.status, lang);
+                    const statusMeta = getStatusMeta(doc.status, lang);
                     return (
                       <article
                         key={doc.doc_code}
                         className="card-surface p-5 flex flex-col justify-between gap-4"
                       >
                         <div className="space-y-2">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-mono text-xs font-semibold text-[#063582] bg-[#EFF6FF] px-2 py-0.5 rounded border border-[#DBEAFE]">
+                          <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <span className="font-mono font-semibold text-[#145C43]">
                               {doc.doc_code} · v{doc.version}
                             </span>
-                            <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${badge.cls}`}>
-                              {badge.label}
+                            <span aria-hidden="true" className="text-[#9AB0A2]">·</span>
+                            <span className={`font-medium ${statusMeta.cls}`}>
+                              {statusMeta.label}
                             </span>
                           </div>
-                          <h3 className="font-display text-lg font-semibold text-[#1C1917]">
+                          <h3 className="font-display text-lg font-semibold text-[#17241E]">
                             <a
                               href={`/${doc.slug}`}
                               onClick={(e) => {
                                 e.preventDefault();
                                 navigate(`/${doc.slug}`);
                               }}
-                              className="hover:text-[#063582] transition-colors"
+                              className="hover:text-[#145C43] transition-colors"
                             >
                               {doc.title}
                             </a>
                           </h3>
-                          <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
+                          <p className="text-xs sm:text-sm text-[#485951] leading-relaxed">
                             {doc.short_description}
                           </p>
                         </div>
 
-                        <div className="pt-3 border-t border-[#F3EEE5] flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="text-[#78716C]">
+                        <div className="pt-3 border-t border-[#EAF3EC] flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                          <span className="text-[#5B6D64]">
                             {lang === 'hi' ? 'अद्यतन:' : 'Updated:'} {formatDateShort(doc.updated_at)}
                           </span>
                           <div className="flex items-center gap-2">
@@ -181,14 +182,14 @@ export const PoliciesDirectoryPage: React.FC = () => {
                                 e.preventDefault();
                                 navigate(`/${doc.slug}`);
                               }}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D5CDBF] bg-white text-[#1C1917] font-medium hover:bg-[#FAF7F2]"
+                              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl border border-[#DCE6DF] bg-white text-[#17241E] font-medium hover:bg-[#F4F8F5]"
                             >
                               <FileText className="w-3.5 h-3.5" />
                               <span>{lang === 'hi' ? 'पढ़ें' : 'Read Policy'}</span>
                             </a>
                             <a
                               href={`/api/public/policies/${encodeURIComponent(doc.slug)}/pdf`}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#063582] text-white font-medium hover:bg-[#04255C]"
+                              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-[#145C43] text-white font-medium hover:bg-[#0F4733]"
                             >
                               <Download className="w-3.5 h-3.5" />
                               <span>PDF</span>
@@ -203,7 +204,7 @@ export const PoliciesDirectoryPage: React.FC = () => {
 
               {downloadableForms.length > 0 && (
                 <div className="space-y-4 pt-4">
-                  <h2 className="font-display text-xl font-semibold text-[#1C1917]">
+                  <h2 className="font-display text-xl font-semibold text-[#17241E]">
                     {lang === 'hi'
                       ? 'डाउनलोड करने योग्य सार्वजनिक प्रपत्र एवं सहमति फॉर्म'
                       : 'Publicly Downloadable Volunteer & Consent Forms'}
@@ -215,30 +216,30 @@ export const PoliciesDirectoryPage: React.FC = () => {
                         className="card-surface p-5 flex flex-col justify-between gap-4"
                       >
                         <div className="space-y-2">
-                          <span className="font-mono text-xs font-semibold text-[#063582] bg-[#EFF6FF] px-2 py-0.5 rounded border border-[#DBEAFE]">
+                          <p className="font-mono text-xs font-semibold text-[#145C43]">
                             {doc.doc_code} · v{doc.version}
-                          </span>
-                          <h3 className="font-display text-base font-semibold text-[#1C1917]">
+                          </p>
+                          <h3 className="font-display text-base font-semibold text-[#17241E]">
                             {doc.title}
                           </h3>
-                          <p className="text-xs text-[#57534E] leading-relaxed">
+                          <p className="text-xs text-[#485951] leading-relaxed">
                             {doc.short_description}
                           </p>
                         </div>
-                        <div className="flex items-center gap-2 pt-2 border-t border-[#F3EEE5]">
+                        <div className="flex items-center gap-2 pt-3 border-t border-[#EAF3EC]">
                           <a
                             href={`/${doc.slug}`}
                             onClick={(e) => {
                               e.preventDefault();
                               navigate(`/${doc.slug}`);
                             }}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D5CDBF] text-xs font-medium text-[#1C1917] hover:bg-[#FAF7F2]"
+                            className="inline-flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-xl border border-[#DCE6DF] text-xs font-medium text-[#17241E] hover:bg-[#F4F8F5]"
                           >
                             {lang === 'hi' ? 'देखें' : 'View'}
                           </a>
                           <a
                             href={`/api/public/policies/${encodeURIComponent(doc.slug)}/pdf`}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#063582] text-white text-xs font-medium hover:bg-[#04255C]"
+                            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-[#145C43] text-white text-xs font-medium hover:bg-[#0F4733]"
                           >
                             <Download className="w-3.5 h-3.5" />
                             <span>{lang === 'hi' ? 'पीडीएफ डाउनलोड करें' : 'Download PDF'}</span>
@@ -305,7 +306,7 @@ export const PolicyDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 
   if (loading) {
     return (
-      <div className="container-site py-16 text-sm text-[#57534E]">
+      <div className="container-site py-16 text-sm text-[#485951]">
         {lang === 'hi' ? 'दस्तावेज़ लोड हो रहा है...' : 'Loading document...'}
       </div>
     );
@@ -317,7 +318,7 @@ export const PolicyDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
         <h1 className="heading-section">
           {lang === 'hi' ? 'दस्तावेज़ नहीं मिला' : 'Document Not Found'}
         </h1>
-        <p className="text-sm text-[#57534E]">{error}</p>
+        <p className="text-sm text-[#485951]">{error}</p>
         <button type="button" onClick={() => navigate('/policies')} className="btn-primary">
           {t.trust.links.allPolicies}
         </button>
@@ -325,42 +326,44 @@ export const PolicyDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
     );
   }
 
-  const badge = getStatusBadge(policy.status, lang);
+  const statusMeta = getStatusMeta(policy.status, lang);
 
   return (
-    <div className="bg-[#FAF7F2] min-h-[75vh]">
-      <section className="bg-white border-b border-[#E6DFD3] py-8 sm:py-10 print:border-none">
+    <div className="bg-[#F4F8F5] min-h-[75vh]">
+      <section className="bg-white border-b border-[#DCE6DF] py-7 sm:py-10 print:border-none">
         <div className="container-site space-y-4 max-w-4xl">
           <button
             type="button"
             onClick={() => navigate('/policies')}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#063582] hover:underline print:hidden"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#145C43] hover:underline min-h-[40px] print:hidden cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{lang === 'hi' ? 'सभी नीतियों पर वापस जाएं' : 'Back to All Policies'}</span>
           </button>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-mono text-xs font-semibold text-[#063582] bg-[#EFF6FF] px-2.5 py-1 rounded border border-[#DBEAFE]">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-mono font-semibold text-[#145C43]">
               {policy.doc_code} · v{policy.version}
             </span>
-            <span className={`text-xs font-medium px-2.5 py-1 rounded border ${badge.cls}`}>
-              {badge.label}
+            <span aria-hidden="true" className="text-[#9AB0A2]">·</span>
+            <span className={`font-medium ${statusMeta.cls}`}>
+              {statusMeta.label}
             </span>
-            <span className="text-xs text-[#78716C]">
+            <span aria-hidden="true" className="text-[#9AB0A2]">·</span>
+            <span className="text-[#5B6D64]">
               {lang === 'hi' ? 'अद्यतन:' : 'Last Updated:'} {formatDateShort(policy.updated_at)}
             </span>
           </div>
 
           <h1 className="heading-page">{policy.title}</h1>
           {policy.short_description && (
-            <p className="text-sm sm:text-base text-[#57534E] max-w-2xl">{policy.short_description}</p>
+            <p className="text-sm sm:text-base text-[#485951] max-w-2xl">{policy.short_description}</p>
           )}
 
           <div className="flex flex-wrap items-center gap-3 pt-1 print:hidden">
             <a
               href={`/api/public/policies/${encodeURIComponent(policy.slug)}/pdf`}
-              className="btn-primary !py-2 !px-4 !text-xs sm:!text-sm"
+              className="btn-primary !min-h-[44px] !py-2 !px-4 !text-xs sm:!text-sm"
             >
               <Download className="w-4 h-4" />
               <span>{lang === 'hi' ? 'ब्रांडेड पीडीएफ डाउनलोड करें' : 'Download Official PDF'}</span>
@@ -368,7 +371,7 @@ export const PolicyDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             <button
               type="button"
               onClick={() => window.print()}
-              className="btn-secondary !py-2 !px-4 !text-xs sm:!text-sm"
+              className="btn-secondary !min-h-[44px] !py-2 !px-4 !text-xs sm:!text-sm"
             >
               <Printer className="w-4 h-4" />
               <span>{lang === 'hi' ? 'प्रिंट करें' : 'Print Page'}</span>
@@ -377,10 +380,10 @@ export const PolicyDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
         </div>
       </section>
 
-      <section className="py-8 sm:py-10">
+      <section className="py-7 sm:py-10">
         <div className="container-site max-w-4xl space-y-6">
           {!policy.is_published && (
-            <div className="rounded-xl border border-[#F59E0B]/60 bg-[#FFFBEB] p-4 sm:p-5 text-sm text-[#92400E] space-y-2">
+            <div className="rounded-2xl border border-[#F59E0B]/60 bg-[#FFFBEB] p-4 sm:p-5 text-sm text-[#92400E] space-y-2">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-[#B45309]" />
                 <div className="space-y-1">
@@ -397,7 +400,7 @@ export const PolicyDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 </div>
               </div>
               {policy.missing_fields.length > 0 && (
-                <p className="text-xs bg-white/80 border border-[#FDE68A] rounded-lg px-3 py-2">
+                <p className="text-xs bg-white/80 border border-[#FDE68A] rounded-xl px-3 py-2">
                   <strong>Pending Central Foundation Details:</strong> {policy.missing_fields.join(', ')}
                 </p>
               )}
@@ -405,7 +408,7 @@ export const PolicyDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
           )}
 
           {policy.is_published && (
-            <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 flex items-center gap-2.5 text-xs sm:text-sm text-[#063582]">
+            <div className="rounded-2xl border border-[#BFD3C4] bg-[#EAF3EC] px-4 py-3 flex items-center gap-2.5 text-xs sm:text-sm text-[#145C43]">
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>
                 Approved & published by Sanwariya Foundation Administration (v{policy.version}).
@@ -413,19 +416,19 @@ export const PolicyDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             </div>
           )}
 
-          <div className="card-surface p-6 sm:p-8">
+          <div className="card-surface p-5 sm:p-8">
             <MarkdownDocument content={policy.resolved_markdown} />
           </div>
 
           {policy.slug === 'volunteer-policy' && (
             <div className="card-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-[#063582] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-5 h-5 text-[#145C43] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-sm text-[#1C1917]">
+                  <p className="font-semibold text-sm text-[#17241E]">
                     Related Public Volunteer Forms (PDF)
                   </p>
-                  <p className="text-xs text-[#57534E]">
+                  <p className="text-xs text-[#485951]">
                     Download the printable Volunteer Application Form or Volunteer Code of Conduct Acknowledgement.
                   </p>
                 </div>
@@ -433,13 +436,13 @@ export const PolicyDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               <div className="flex flex-wrap gap-2">
                 <a
                   href="/api/public/policies/volunteer-application-form/pdf"
-                  className="btn-secondary !py-2 !px-3 !text-xs"
+                  className="btn-secondary !min-h-[42px] !py-2 !px-3 !text-xs"
                 >
                   <Download className="w-3.5 h-3.5" /> Application PDF
                 </a>
                 <a
                   href="/api/public/policies/volunteer-conduct-acknowledgement/pdf"
-                  className="btn-secondary !py-2 !px-3 !text-xs"
+                  className="btn-secondary !min-h-[42px] !py-2 !px-3 !text-xs"
                 >
                   <Download className="w-3.5 h-3.5" /> Code of Conduct PDF
                 </a>
@@ -450,19 +453,19 @@ export const PolicyDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
           {policy.slug === 'photo-consent' && (
             <div className="card-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-[#063582] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-5 h-5 text-[#145C43] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-sm text-[#1C1917]">
+                  <p className="font-semibold text-sm text-[#17241E]">
                     Printable Photo & Video Consent Form (PDF)
                   </p>
-                  <p className="text-xs text-[#57534E]">
+                  <p className="text-xs text-[#485951]">
                     Bilingual English/Hindi consent form for community field events.
                   </p>
                 </div>
               </div>
               <a
                 href="/api/public/policies/photo-video-consent-form/pdf"
-                className="btn-primary !py-2 !px-4 !text-xs shrink-0"
+                className="btn-primary !min-h-[44px] !py-2 !px-4 !text-xs shrink-0"
               >
                 <Download className="w-3.5 h-3.5" /> Download Consent Form PDF
               </a>

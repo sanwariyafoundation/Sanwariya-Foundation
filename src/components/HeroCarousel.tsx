@@ -19,6 +19,7 @@ import {
   shouldAutoPlay,
 } from '../utils/carousel';
 import { isSafeMediaUrl } from '../utils/format';
+import { goToDonate } from '../utils/donateNav';
 
 interface HeroCarouselProps {
   slides: HeroSlide[];
@@ -48,12 +49,12 @@ const SlideMedia: React.FC<SlideMediaProps> = ({
   if (!src || !isSafeMediaUrl(src) || failed) {
     return (
       <div
-        className="w-full h-full flex flex-col items-center justify-center bg-[#EBE6DF] text-[#57534E] px-6 text-center"
+        className="w-full h-full flex flex-col items-center justify-center bg-[#E8F0E9] text-[#525B56] px-6 text-center"
         role="img"
         aria-label={alt}
       >
-        <HeartHandshake className="w-9 h-9 text-[#063582]/70 mb-2" strokeWidth={1.5} />
-        <span className="text-sm font-medium text-[#57534E] max-w-[32ch]">{alt}</span>
+        <HeartHandshake className="w-9 h-9 text-[#145C43]/70 mb-2" strokeWidth={1.5} />
+        <span className="text-sm font-medium text-[#525B56] max-w-[32ch]">{alt}</span>
       </div>
     );
   }
@@ -262,6 +263,10 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides }) => {
         return;
       }
     }
+    if (dest.startsWith('/donate')) {
+      goToDonate(navigate);
+      return;
+    }
     navigate(dest);
   };
 
@@ -282,48 +287,54 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides }) => {
           setIsFocusWithin(false);
         }
       }}
-      className="bg-[#FAF7F2] border-b border-[#E6DFD3]"
+      className="bg-gradient-to-b from-white to-[#F4F8F5] border-b border-[#DCE6DF]"
     >
-      <div className="container-site py-5 sm:py-9 lg:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 lg:gap-10 items-center">
-          {/* LEFT: Balanced Editorial Copy & Primary / Secondary Actions */}
+      <div className="container-site py-4 sm:py-9 lg:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-7 lg:gap-10 items-center">
+          {/* LEFT: Editorial Copy & Primary / Secondary Actions */}
           <div
-            className="lg:col-span-5 order-2 lg:order-1 space-y-4 sm:space-y-5"
+            className="lg:col-span-5 order-2 lg:order-1 space-y-3 sm:space-y-4 lg:space-y-5"
             aria-live={announcePolite ? 'polite' : 'off'}
           >
-            <p className="section-kicker">{t.hero.kicker}</p>
-            <h1 className="font-display text-[clamp(1.75rem,3.1vw,2.7rem)] font-semibold text-[#1C1917] leading-[1.15] tracking-[-0.015em] headline-balance max-w-[19ch] lg:min-h-[2.35em]">
+            <p className="section-kicker">{t.sections.heroTagline}</p>
+            <h1 className="font-display text-[1.55rem] sm:text-[2.1rem] lg:text-[2.65rem] font-semibold text-[#17241E] leading-[1.16] tracking-[-0.015em] headline-balance max-w-[20ch] lg:min-h-[2.35em]">
               {current.heading}
             </h1>
-            <p className="text-base sm:text-[1.0625rem] text-[#57534E] leading-relaxed max-w-[46ch] lg:min-h-[3.3em]">
+            <p className="text-[15px] sm:text-[1.0625rem] text-[#485951] leading-relaxed max-w-[46ch] lg:min-h-[3.3em]">
               {current.description}
             </p>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => handleCtaNavigate(current.primary_cta_url || '/donate')}
-                className="btn-primary !min-h-[48px] !px-6 !text-base sm:!text-sm"
+            <div className="grid grid-cols-1 sm:flex sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
+              <a
+                href="/donate"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleCtaNavigate(current.primary_cta_url || '/donate');
+                }}
+                className="btn-primary !min-h-[48px] !px-6 text-base sm:text-sm"
               >
                 <Heart className="w-4 h-4 fill-current" aria-hidden="true" />
                 <span>{current.primary_cta_label || t.hero.primaryCta}</span>
-              </button>
+              </a>
               <button
                 type="button"
-                onClick={() => handleCtaNavigate(current.secondary_cta_url || '/our-work')}
-                className="btn-secondary !min-h-[48px] !px-5 !text-base sm:!text-sm"
+                onClick={() => handleCtaNavigate(current.secondary_cta_url || '/programs')}
+                className="btn-secondary !min-h-[46px] !px-5 text-[15px] sm:text-sm"
               >
                 <span>{current.secondary_cta_label || t.hero.secondaryCta}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
+            <p className="text-xs text-[#485951] pt-0.5">
+              {t.sections.heroHeadline}
+            </p>
           </div>
 
           {/* RIGHT: 16:9 Multi-Image Documentary Stage + Clean Non-Overlapping Controls */}
-          <div className="lg:col-span-7 order-1 lg:order-2 space-y-3">
+          <div className="lg:col-span-7 order-1 lg:order-2 space-y-2.5 sm:space-y-3">
             <div
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              className="relative aspect-[16/9] w-full rounded-xl overflow-hidden border border-[#E6DFD3] bg-[#EBE6DF] shadow-xs touch-pan-y select-none"
+              className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border border-[#DCE6DF] bg-[#EAF3EC] shadow-sm touch-pan-y select-none"
             >
               {displaySlides.map((slide, idx) => {
                 const isActive = idx === safeIndex;
@@ -352,12 +363,12 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides }) => {
               {/* Subtle bottom gradient solely for slide index contrast */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 via-black/15 to-transparent z-20"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/50 via-black/15 to-transparent z-20"
               />
 
               {/* Subtle Slide Counter inside lower-left edge */}
               {slideCount > 1 && (
-                <div className="pointer-events-none absolute bottom-3 left-3.5 z-30 flex items-center gap-2 text-xs font-medium text-white/95">
+                <div className="pointer-events-none absolute bottom-2.5 left-3 z-30 flex items-center gap-2 text-xs font-medium text-white/95">
                   <span className="font-mono tabular-nums tracking-wide">
                     {safeIndex + 1} / {slideCount}
                   </span>
@@ -371,7 +382,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides }) => {
                     type="button"
                     onClick={goPrev}
                     aria-label={t.hero.prevSlide}
-                    className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/92 text-[#1C1917] border border-[#E6DFD3] items-center justify-center shadow-sm hover:bg-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#063582] cursor-pointer"
+                    className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 text-[#145C43] border border-[#DCE6DF] items-center justify-center shadow-sm hover:bg-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#145C43] cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                   </button>
@@ -379,7 +390,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides }) => {
                     type="button"
                     onClick={goNext}
                     aria-label={t.hero.nextSlide}
-                    className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/92 text-[#1C1917] border border-[#E6DFD3] items-center justify-center shadow-sm hover:bg-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#063582] cursor-pointer"
+                    className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 text-[#145C43] border border-[#DCE6DF] items-center justify-center shadow-sm hover:bg-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#145C43] cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5" aria-hidden="true" />
                   </button>
@@ -389,9 +400,9 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides }) => {
 
             {/* Control Strip: Indicators + Mobile Arrows + Pause/Resume */}
             {slideCount > 1 && (
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-2">
                 <div
-                  className="flex items-center gap-1.5"
+                  className="flex items-center gap-1"
                   role="tablist"
                   aria-label={t.hero.carouselLabel}
                 >
@@ -405,13 +416,13 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides }) => {
                         aria-selected={isActive}
                         aria-label={`${t.hero.goToSlide} ${idx + 1}: ${slide.heading}`}
                         onClick={() => selectSlide(idx)}
-                        className="group min-w-[28px] min-h-[44px] flex items-center justify-center px-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#063582] rounded"
+                        className="group min-w-[26px] min-h-[38px] sm:min-h-[44px] flex items-center justify-center px-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#145C43] rounded"
                       >
                         <span
                           className={`block h-2 rounded-full transition-all duration-300 motion-reduce:transition-none ${
                             isActive
-                              ? 'w-7 bg-[#063582]'
-                              : 'w-2.5 bg-[#D5CDBF] group-hover:bg-[#78716C]'
+                              ? 'w-7 bg-[#145C43]'
+                              : 'w-2.5 bg-[#C5D5CA] group-hover:bg-[#485951]'
                           }`}
                         />
                       </button>
@@ -424,7 +435,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides }) => {
                     type="button"
                     onClick={goPrev}
                     aria-label={t.hero.prevSlide}
-                    className="sm:hidden w-11 h-11 rounded-lg bg-white border border-[#D5CDBF] text-[#1C1917] flex items-center justify-center hover:bg-[#F3EEE5] transition-colors focus-visible:outline-2 focus-visible:outline-[#063582] cursor-pointer"
+                    className="sm:hidden w-10 h-10 rounded-xl bg-white border border-[#DCE6DF] text-[#145C43] flex items-center justify-center hover:bg-[#EAF3EC] transition-colors focus-visible:outline-2 focus-visible:outline-[#145C43] cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -432,7 +443,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides }) => {
                     type="button"
                     onClick={goNext}
                     aria-label={t.hero.nextSlide}
-                    className="sm:hidden w-11 h-11 rounded-lg bg-white border border-[#D5CDBF] text-[#1C1917] flex items-center justify-center hover:bg-[#F3EEE5] transition-colors focus-visible:outline-2 focus-visible:outline-[#063582] cursor-pointer"
+                    className="sm:hidden w-10 h-10 rounded-xl bg-white border border-[#DCE6DF] text-[#145C43] flex items-center justify-center hover:bg-[#EAF3EC] transition-colors focus-visible:outline-2 focus-visible:outline-[#145C43] cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -443,7 +454,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides }) => {
                       aria-pressed={userPaused}
                       aria-label={userPaused ? t.hero.resumeSlides : t.hero.pauseSlides}
                       title={userPaused ? t.hero.resumeSlides : t.hero.pauseSlides}
-                      className="w-11 h-11 sm:w-9 sm:h-9 rounded-lg bg-white border border-[#D5CDBF] text-[#57534E] hover:text-[#1C1917] hover:bg-[#F3EEE5] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#063582] cursor-pointer"
+                      className="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-white border border-[#DCE6DF] text-[#485951] hover:text-[#145C43] hover:bg-[#EAF3EC] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#145C43] cursor-pointer"
                     >
                       {userPaused ? (
                         <Play className="w-3.5 h-3.5" aria-hidden="true" />

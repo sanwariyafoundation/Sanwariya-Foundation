@@ -165,11 +165,33 @@ function runSchemaAndMigrations(): void {
       is_anonymous INTEGER NOT NULL DEFAULT 0,
       message TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','verified','failed','refunded')),
+      payment_state TEXT NOT NULL DEFAULT 'INITIATED' CHECK(payment_state IN ('INITIATED','PENDING','PROCESSING','PAYMENT_PROCESSING','SUCCESS','FAILED','CANCELLED','EXPIRED','REFUNDED')),
+      idempotency_key TEXT NOT NULL DEFAULT '',
+      receipt_generated INTEGER NOT NULL DEFAULT 0,
+      receipt_80g_ref TEXT NOT NULL DEFAULT '',
       payment_gateway TEXT NOT NULL DEFAULT 'razorpay',
       gateway_order_id TEXT,
       gateway_payment_id TEXT,
+      gateway_qr_id TEXT NOT NULL DEFAULT '',
+      upi_uri TEXT NOT NULL DEFAULT '',
+      qr_expires_at TEXT NOT NULL DEFAULT '',
+      utr_number TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
       verified_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS payment_audit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      donation_id INTEGER NOT NULL REFERENCES donations(id) ON DELETE CASCADE,
+      receipt_number TEXT NOT NULL,
+      from_state TEXT NOT NULL DEFAULT '',
+      to_state TEXT NOT NULL,
+      actor TEXT NOT NULL DEFAULT 'system',
+      reason TEXT NOT NULL DEFAULT '',
+      gateway_ref TEXT NOT NULL DEFAULT '',
+      metadata_json TEXT NOT NULL DEFAULT '{}',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
     CREATE TABLE IF NOT EXISTS payment_orders (
@@ -1076,6 +1098,275 @@ function seedDocumentationSystem(): void {
 
       db.prepare(
         "INSERT INTO website_settings (key, value, updated_at) VALUES ('campaign_initial_progress_v1', 'true', datetime('now')) ON CONFLICT(key) DO UPDATE SET value = 'true', updated_at = datetime('now')"
+      ).run();
+    })();
+  }
+
+  // Ensure extended schema tables/columns exist safely on pre-existing databases
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS impact_stories (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      program_name TEXT NOT NULL DEFAULT 'Community Support',
+      summary TEXT NOT NULL DEFAULT '',
+      story_text TEXT NOT NULL DEFAULT '',
+      image_url TEXT NOT NULL DEFAULT '',
+      location TEXT NOT NULL DEFAULT '',
+      consent_verified INTEGER NOT NULL DEFAULT 1,
+      is_published INTEGER NOT NULL DEFAULT 1,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+
+  const volColumns = db.prepare('PRAGMA table_info(volunteers)').all() as Array<{ name: string }>;
+  if (!volColumns.some((c) => c.name === 'state')) {
+    db.exec("ALTER TABLE volunteers ADD COLUMN state TEXT NOT NULL DEFAULT ''");
+  }
+  if (!volColumns.some((c) => c.name === 'age')) {
+    db.exec("ALTER TABLE volunteers ADD COLUMN age TEXT NOT NULL DEFAULT ''");
+  }
+  if (!volColumns.some((c) => c.name === 'skills')) {
+    db.exec("ALTER TABLE volunteers ADD COLUMN skills TEXT NOT NULL DEFAULT ''");
+  }
+  if (!volColumns.some((c) => c.name === 'consent_accepted')) {
+    db.exec('ALTER TABLE volunteers ADD COLUMN consent_accepted INTEGER NOT NULL DEFAULT 1');
+  }
+
+  const msgColumns = db.prepare('PRAGMA table_info(contact_messages)').all() as Array<{ name: string }>;
+  if (!msgColumns.some((c) => c.name === 'reason')) {
+    db.exec("ALTER TABLE contact_messages ADD COLUMN reason TEXT NOT NULL DEFAULT 'General Inquiry'");
+  }
+  if (!msgColumns.some((c) => c.name === 'consent_accepted')) {
+    db.exec('ALTER TABLE contact_messages ADD COLUMN consent_accepted INTEGER NOT NULL DEFAULT 1');
+  }
+
+  // Safe idempotent migration for full 8-state payment lifecycle & audit logs
+  const donColumns = db.prepare('PRAGMA table_info(donations)').all() as Array<{ name: string }>;
+  if (!donColumns.some((c) => c.name === 'payment_state')) {
+    db.exec(
+      "ALTER TABLE donations ADD COLUMN payment_state TEXT NOT NULL DEFAULT 'PENDING'"
+    );
+    db.exec(`
+      UPDATE donations
+      SET payment_state = CASE
+        WHEN status = 'verified' THEN 'SUCCESS'
+        WHEN status = 'failed' THEN 'FAILED'
+        WHEN status = 'refunded' THEN 'REFUNDED'
+        ELSE 'PENDING'
+      END;
+    `);
+  }
+  if (!donColumns.some((c) => c.name === 'idempotency_key')) {
+    db.exec("ALTER TABLE donations ADD COLUMN idempotency_key TEXT NOT NULL DEFAULT ''");
+  }
+  if (!donColumns.some((c) => c.name === 'receipt_generated')) {
+    db.exec('ALTER TABLE donations ADD COLUMN receipt_generated INTEGER NOT NULL DEFAULT 0');
+    db.exec("UPDATE donations SET receipt_generated = 1 WHERE status = 'verified'");
+  }
+  if (!donColumns.some((c) => c.name === 'receipt_80g_ref')) {
+    db.exec("ALTER TABLE donations ADD COLUMN receipt_80g_ref TEXT NOT NULL DEFAULT ''");
+  }
+  if (!donColumns.some((c) => c.name === 'updated_at')) {
+    db.exec("ALTER TABLE donations ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''");
+    db.exec("UPDATE donations SET updated_at = created_at WHERE updated_at = ''");
+  }
+  if (!donColumns.some((c) => c.name === 'gateway_qr_id')) {
+    db.exec("ALTER TABLE donations ADD COLUMN gateway_qr_id TEXT NOT NULL DEFAULT ''");
+  }
+  if (!donColumns.some((c) => c.name === 'upi_uri')) {
+    db.exec("ALTER TABLE donations ADD COLUMN upi_uri TEXT NOT NULL DEFAULT ''");
+  }
+  if (!donColumns.some((c) => c.name === 'qr_expires_at')) {
+    db.exec("ALTER TABLE donations ADD COLUMN qr_expires_at TEXT NOT NULL DEFAULT ''");
+  }
+  if (!donColumns.some((c) => c.name === 'utr_number')) {
+    db.exec("ALTER TABLE donations ADD COLUMN utr_number TEXT NOT NULL DEFAULT ''");
+  }
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_payment_audit_donation ON payment_audit_logs(donation_id);
+    CREATE INDEX IF NOT EXISTS idx_donations_idempotency ON donations(idempotency_key);
+    CREATE INDEX IF NOT EXISTS idx_donations_payment_id ON donations(gateway_payment_id);
+    CREATE INDEX IF NOT EXISTS idx_donations_qr_id ON donations(gateway_qr_id);
+  `);
+
+  // Non-destructive brand palette & content architecture migration (brand_forest_green_v1)
+  const forestSynced = db
+    .prepare("SELECT value FROM website_settings WHERE key = 'brand_forest_green_v1'")
+    .get() as { value: string } | undefined;
+
+  if (!forestSynced || forestSynced.value !== 'true') {
+    db.transaction(() => {
+      const insertMissing = db.prepare(
+        'INSERT OR IGNORE INTO website_settings (key, value) VALUES (?, ?)'
+      );
+      insertMissing.run('announcement_enabled', 'true');
+      insertMissing.run(
+        'announcement_text',
+        'Small Acts. Big Impact. Join Sanwariya Foundation in Creating a Better Tomorrow.'
+      );
+      insertMissing.run('whatsapp_number', '');
+      insertMissing.run('google_maps_embed_url', '');
+      insertMissing.run('trust_badges_json', '[]');
+
+      const updateIfUntouched = db.prepare(
+        "UPDATE website_settings SET value = ?, updated_at = datetime('now') WHERE key = ? AND value = ?"
+      );
+      updateIfUntouched.run('#145C43', 'primary_color', '#063582');
+      updateIfUntouched.run('#242B27', 'secondary_color', '#C2410C');
+      updateIfUntouched.run('#D6A84F', 'accent_color', '#D97706');
+      updateIfUntouched.run(
+        'Together, We Can Make a Difference.',
+        'org_tagline',
+        'Together for a Better Tomorrow'
+      );
+      updateIfUntouched.run(
+        'Sanwariya Foundation | Together, We Can Make a Difference.',
+        'seo_title',
+        'Sanwariya Foundation | Together for a Better Tomorrow'
+      );
+
+      // Ensure all 6 core campaign categories exist
+      const insertCat = db.prepare(
+        'INSERT OR IGNORE INTO campaign_categories (name, slug) VALUES (?, ?)'
+      );
+      insertCat.run('Food & Nutrition', 'food-nutrition');
+      insertCat.run('Education', 'education');
+      insertCat.run('Healthcare', 'healthcare');
+      insertCat.run('Women Empowerment', 'women-empowerment');
+      insertCat.run('Humanitarian Relief', 'humanitarian-relief');
+      insertCat.run('Animal Welfare', 'animal-welfare');
+
+      // Update donation tiers to ₹101, ₹251, ₹501, ₹1,001, ₹2,501 only if untouched starter defaults
+      const existingTiers = db
+        .prepare('SELECT amount_paise FROM donation_tiers ORDER BY sort_order ASC, id ASC')
+        .all() as Array<{ amount_paise: number }>;
+      const isStarterTiers =
+        existingTiers.length === 4 &&
+        existingTiers[0]?.amount_paise === 10000 &&
+        existingTiers[1]?.amount_paise === 50000 &&
+        existingTiers[2]?.amount_paise === 100000 &&
+        existingTiers[3]?.amount_paise === 250000;
+      if (isStarterTiers) {
+        db.exec('DELETE FROM donation_tiers');
+        const insTier = db.prepare(
+          'INSERT INTO donation_tiers (amount_paise, label, description, sort_order, is_active) VALUES (?, ?, ?, ?, 1)'
+        );
+        insTier.run(10100, '₹101', 'Helps provide basic learning materials or fresh meals for a stray animal.', 1);
+        insTier.run(25100, '₹251', 'Supports nutritious community meals or green fodder for Gau Seva.', 2);
+        insTier.run(50100, '₹501', 'Contributes towards school kits, primary care supplies, or animal rescue.', 3);
+        insTier.run(100100, '₹1,001', 'Supports family dry ration kits and extended community outreach drives.', 4);
+        insTier.run(250100, '₹2,501', 'Helps sustain medical outreach camps and shelter food supplies.', 5);
+      }
+
+      // Align blank starter impact metrics labels without inventing fake values (keep is_verified = 0)
+      const existingMetrics = db
+        .prepare('SELECT id, value_text, is_verified FROM impact_metrics')
+        .all() as Array<{ id: number; value_text: string; is_verified: number }>;
+      const allBlankUnverified =
+        existingMetrics.length > 0 &&
+        existingMetrics.every((m) => !m.value_text && m.is_verified === 0);
+      if (allBlankUnverified) {
+        db.exec('DELETE FROM impact_metrics');
+        const insMetric = db.prepare(
+          'INSERT INTO impact_metrics (label, value_text, unit_note, is_verified, is_visible, sort_order) VALUES (?, ?, ?, 0, 1, ?)'
+        );
+        insMetric.run('Children Supported', '', 'Verified organisational count pending admin update', 1);
+        insMetric.run('Meals Distributed', '', 'Verified organisational count pending admin update', 2);
+        insMetric.run('Families Assisted', '', 'Verified organisational count pending admin update', 3);
+        insMetric.run('Healthcare Beneficiaries', '', 'Verified organisational count pending admin update', 4);
+      }
+
+      // Seed verified initiative photographs into gallery_items only when empty
+      const galCount = (db.prepare('SELECT COUNT(*) as c FROM gallery_items').get() as { c: number }).c;
+      if (galCount === 0) {
+        const insGal = db.prepare(
+          'INSERT INTO gallery_items (title, description, category, media_type, media_url, sort_order, is_published) VALUES (?, ?, ?, ?, ?, ?, 1)'
+        );
+        insGal.run(
+          'Nutritious Community Meal Support',
+          'Warm meals and dry ration essentials arranged for families and individuals in need.',
+          'Food Distribution',
+          'image',
+          '/src/assets/images/hero_food_distribution_1796193275283.jpg',
+          1
+        );
+        insGal.run(
+          'Child Learning & Stationery Support',
+          'Providing notebooks, books, and learning resources for schoolchildren.',
+          'Education Initiatives',
+          'image',
+          '/src/assets/images/hero_community_education_1796193275271.jpg',
+          2
+        );
+        insGal.run(
+          'Primary Healthcare Outreach Support',
+          'Facilitating preventive health screening and primary care assistance.',
+          'Healthcare Activities',
+          'image',
+          '/src/assets/images/cause_healthcare_outreach_1796193275983.jpg',
+          3
+        );
+        insGal.run(
+          'Women Empowerment & Community Livelihood',
+          'Supporting dignity, education, and financial independence for women.',
+          'Community Support',
+          'image',
+          '/src/assets/images/cause_women_empowerment_1796193277078.jpg',
+          4
+        );
+        insGal.run(
+          'Stray Animal Feeding & Clean Water Care',
+          'Regular compassionate feeding and clean water outreach for street dogs.',
+          'Volunteer Activities',
+          'image',
+          '/assets/hero/slide-1-1280.webp',
+          5
+        );
+        insGal.run(
+          'Gau Seva & Animal Shelter Care',
+          'Daily fodder, nourishment, and shelter protection for cows and rescued animals.',
+          'Events',
+          'image',
+          '/assets/hero/slide-3-1280.webp',
+          6
+        );
+      }
+
+      // Add missing recommended FAQs cleanly without removing custom edits
+      const existingFaqCount = (db.prepare('SELECT COUNT(*) as c FROM faqs').get() as { c: number }).c;
+      if (existingFaqCount <= 9) {
+        const extraFaqs: Array<[string, string, string, number]> = [
+          [
+            'How are donations utilized?',
+            'Verified donations are recorded against the designated campaign or general charitable fund and allocated toward programme supplies, feeding drives, learning kits, medical assistance, and transparent field operations.',
+            'Transparency',
+            10,
+          ],
+          [
+            'How can I verify the foundation’s registration and documents?',
+            'Visit our Impact & Transparency or Official Policies directory to review governance documents, statutory status disclosures, and verify any donation receipt number directly on the Verify Receipt page.',
+            'Transparency',
+            11,
+          ],
+          [
+            'How can I partner with Sanwariya Foundation?',
+            'Organisations, institutions, and community groups interested in partnering on education, food relief, health camps, or animal welfare can reach us via the Contact page with "Partnership" selected as the reason.',
+            'Partnerships',
+            12,
+          ],
+        ];
+        const insFaq = db.prepare(
+          'INSERT INTO faqs (question, answer, category, sort_order, is_published) VALUES (?, ?, ?, ?, 1)'
+        );
+        for (const [q, a, c, o] of extraFaqs) {
+          const exists = db.prepare('SELECT id FROM faqs WHERE question = ?').get(q);
+          if (!exists) insFaq.run(q, a, c, o);
+        }
+      }
+
+      db.prepare(
+        "INSERT INTO website_settings (key, value, updated_at) VALUES ('brand_forest_green_v1', 'true', datetime('now')) ON CONFLICT(key) DO UPDATE SET value = 'true', updated_at = datetime('now')"
       ).run();
     })();
   }

@@ -5,7 +5,7 @@ import multer from 'multer';
 import path from 'path';
 import { db } from '../db.ts';
 import { UPLOADS_DIR } from '../paths.ts';
-import { getAllSettingsMap, logAudit, queryCampaigns } from '../queries.ts';
+import { getAllSettingsMap, getPublicSettings, logAudit, queryCampaigns } from '../queries.ts';
 import {
   generateSessionToken,
   getClientIp,
@@ -478,9 +478,9 @@ adminRouter.get('/donations', requireAdmin, (req: AdminRequest, res) => {
     params.push(campaignId);
   }
   if (search) {
-    conds.push('(d.receipt_number LIKE ? OR d.donor_display_name LIKE ? OR dn.email LIKE ? OR d.gateway_payment_id LIKE ?)');
+    conds.push('(d.receipt_number LIKE ? OR d.donor_display_name LIKE ? OR dn.email LIKE ? OR d.gateway_payment_id LIKE ? OR d.utr_number LIKE ?)');
     const q = `%${search}%`;
-    params.push(q, q, q, q);
+    params.push(q, q, q, q, q);
   }
   if (startDate) {
     conds.push('date(d.created_at) >= date(?)');
@@ -587,8 +587,30 @@ adminRouter.post('/donations/:id/reconcile', requireAdmin, requirePermission('*'
     return;
   }
 
-  const donation = db.prepare('SELECT * FROM donations WHERE id = ?').get(donationId) as
-    | { id: number; status: string; amount_paise: number; receipt_number: string }
+  const donation = db
+    .prepare(
+      `
+      SELECT d.*, c.title AS campaign_title, dn.address AS donor_address
+      FROM donations d
+      LEFT JOIN campaigns c ON c.id = d.campaign_id
+      LEFT JOIN donors dn ON dn.id = d.donor_id
+      WHERE d.id = ?
+    `
+    )
+    .get(donationId) as
+    | {
+        id: number;
+        status: string;
+        payment_state?: string;
+        amount_paise: number;
+        currency: string;
+        receipt_number: string;
+        donor_display_name: string;
+        donor_address?: string;
+        is_anonymous: number;
+        campaign_title?: string | null;
+        gateway_order_id?: string | null;
+      }
     | undefined;
   if (!donation) {
     res.status(404).json({ error: 'Donation not found.' });
@@ -599,17 +621,62 @@ adminRouter.post('/donations/:id/reconcile', requireAdmin, requirePermission('*'
     return;
   }
 
+  const settings = getPublicSettings();
+  const ref80g = settings.tax_exemption_verified ? `80G-${donation.receipt_number}` : '';
+
   db.transaction(() => {
     db.prepare(
-      "UPDATE donations SET status = 'verified', gateway_payment_id = ?, verified_at = datetime('now') WHERE id = ?"
-    ).run(gatewayPaymentId, donationId);
+      "UPDATE donations SET status = 'verified', payment_state = 'SUCCESS', receipt_generated = 1, receipt_80g_ref = ?, gateway_payment_id = ?, verified_at = datetime('now'), updated_at = datetime('now') WHERE id = ?"
+    ).run(ref80g, gatewayPaymentId, donationId);
 
     db.prepare(
       `
       INSERT INTO payment_transactions (donation_id, gateway_payment_id, method, amount_paise, status, verified_via, raw_payload_json)
-      VALUES (?, ?, 'Manual Reconciliation', ?, 'captured', 'admin_reconciliation', ?)
+      VALUES (?, ?, 'Bank / UPI Reconciliation', ?, 'captured', 'admin_reconciliation', ?)
     `
     ).run(donationId, gatewayPaymentId, donation.amount_paise, JSON.stringify({ auditNote, by: req.adminUser!.email }));
+
+    const snapshot = {
+      orgName: settings.org_name,
+      receiptNumber: donation.receipt_number,
+      receipt80gRef: ref80g,
+      donationDate: new Date().toISOString(),
+      donorName: donation.donor_display_name,
+      donorAddress: donation.donor_address || '',
+      isAnonymous: Boolean(donation.is_anonymous),
+      amountPaise: donation.amount_paise,
+      currency: donation.currency || 'INR',
+      campaignTitle: donation.campaign_title || 'General Charitable Fund',
+      transactionRef: gatewayPaymentId,
+      orderRef: donation.gateway_order_id || '',
+      paymentMethod: 'UPI / Bank Transfer (Verified)',
+      verificationStatus: 'Verified',
+      taxExemptionVerified: settings.tax_exemption_verified,
+      taxExemptionNote: settings.tax_exemption_note,
+      legalRegistrationSummary: settings.legal_registration_summary,
+    };
+
+    db.prepare(
+      `
+      INSERT OR IGNORE INTO donation_receipts (donation_id, receipt_number, snapshot_json)
+      VALUES (?, ?, ?)
+    `
+    ).run(donationId, donation.receipt_number, JSON.stringify(snapshot));
+
+    db.prepare(
+      `
+      INSERT INTO payment_audit_logs (donation_id, receipt_number, from_state, to_state, actor, reason, gateway_ref, metadata_json)
+      VALUES (?, ?, ?, 'SUCCESS', ?, ?, ?, ?)
+    `
+    ).run(
+      donationId,
+      donation.receipt_number,
+      donation.payment_state || 'PENDING',
+      `admin:${req.adminUser!.email}`,
+      auditNote,
+      gatewayPaymentId,
+      JSON.stringify({ adminUserId: req.adminUser!.id })
+    );
   })();
 
   logAudit({
@@ -1293,6 +1360,11 @@ adminRouter.put('/settings', requireAdmin, requirePermission('*'), (req: AdminRe
     'privacy_policy',
     'terms_conditions',
     'refund_policy',
+    'announcement_enabled',
+    'announcement_text',
+    'whatsapp_number',
+    'google_maps_embed_url',
+    'trust_badges_json',
   ]);
 
   const upsert = db.prepare(
@@ -1405,6 +1477,96 @@ adminRouter.get('/audit-logs', requireAdmin, requirePermission('*'), (_req, res)
     )
     .all();
   res.json({ logs });
+});
+
+// Impact Stories CRUD
+adminRouter.get('/impact-stories', requireAdmin, (_req, res) => {
+  res.json({ stories: db.prepare('SELECT * FROM impact_stories ORDER BY sort_order ASC, id DESC').all() });
+});
+
+adminRouter.post('/impact-stories', requireAdmin, requirePermission('content'), (req: AdminRequest, res) => {
+  const title = String(req.body?.title || '').trim();
+  const programName = String(req.body?.programName || req.body?.category || 'Community Support').trim();
+  const location = String(req.body?.location || '').trim();
+  const summary = String(req.body?.summary || '').trim();
+  const storyText = String(req.body?.storyText || summary).trim();
+  const imageUrl = sanitizeUrl(String(req.body?.imageUrl || ''));
+  const consentVerified = req.body?.consentVerified || req.body?.hasConsent ? 1 : 0;
+  const isPublished = req.body?.isPublished && consentVerified ? 1 : 0;
+  const sortOrder = Number(req.body?.sortOrder || 0);
+
+  if (!title || !summary) {
+    res.status(400).json({ error: 'Story title and summary are required.' });
+    return;
+  }
+
+  const info = db
+    .prepare(
+      `
+      INSERT INTO impact_stories (title, program_name, summary, story_text, image_url, location, consent_verified, is_published, sort_order)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `
+    )
+    .run(title, programName, summary, storyText, imageUrl, location, consentVerified, isPublished, sortOrder);
+
+  logAudit({
+    adminUserId: req.adminUser!.id,
+    action: 'impact_story_created',
+    entityType: 'impact_stories',
+    entityId: Number(info.lastInsertRowid),
+    details: { title, isPublished },
+    ipAddress: getClientIp(req),
+  });
+  res.status(201).json({ ok: true, id: info.lastInsertRowid });
+});
+
+adminRouter.put('/impact-stories/:id', requireAdmin, requirePermission('content'), (req: AdminRequest, res) => {
+  const id = Number(req.params.id);
+  const title = String(req.body?.title || '').trim();
+  const programName = String(req.body?.programName || req.body?.category || 'Community Support').trim();
+  const location = String(req.body?.location || '').trim();
+  const summary = String(req.body?.summary || '').trim();
+  const storyText = String(req.body?.storyText || summary).trim();
+  const imageUrl = sanitizeUrl(String(req.body?.imageUrl || ''));
+  const consentVerified = req.body?.consentVerified || req.body?.hasConsent ? 1 : 0;
+  const isPublished = req.body?.isPublished && consentVerified ? 1 : 0;
+  const sortOrder = Number(req.body?.sortOrder || 0);
+
+  if (!title || !summary) {
+    res.status(400).json({ error: 'Story title and summary are required.' });
+    return;
+  }
+
+  db.prepare(
+    `
+    UPDATE impact_stories
+    SET title = ?, program_name = ?, summary = ?, story_text = ?, image_url = ?, location = ?, consent_verified = ?, is_published = ?, sort_order = ?
+    WHERE id = ?
+  `
+  ).run(title, programName, summary, storyText, imageUrl, location, consentVerified, isPublished, sortOrder, id);
+
+  logAudit({
+    adminUserId: req.adminUser!.id,
+    action: 'impact_story_updated',
+    entityType: 'impact_stories',
+    entityId: id,
+    details: { title, isPublished },
+    ipAddress: getClientIp(req),
+  });
+  res.json({ ok: true });
+});
+
+adminRouter.delete('/impact-stories/:id', requireAdmin, requirePermission('content'), (req: AdminRequest, res) => {
+  const id = Number(req.params.id);
+  db.prepare('DELETE FROM impact_stories WHERE id = ?').run(id);
+  logAudit({
+    adminUserId: req.adminUser!.id,
+    action: 'impact_story_deleted',
+    entityType: 'impact_stories',
+    entityId: id,
+    ipAddress: getClientIp(req),
+  });
+  res.json({ ok: true });
 });
 
 registerDocsAdminRoutes(adminRouter, requireAdmin, requirePermission);

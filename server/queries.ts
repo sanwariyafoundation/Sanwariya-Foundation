@@ -18,13 +18,19 @@ export function getPublicSettings() {
   const s = getAllSettingsMap();
   return {
     org_name: s.org_name || 'Sanwariya Foundation',
-    org_tagline: s.org_tagline || 'Together for a Better Tomorrow',
+    org_tagline: s.org_tagline || 'Together, We Can Make a Difference.',
     logo_url: s.logo_url || '',
     website_domain: s.website_domain || '',
+    announcement_enabled: s.announcement_enabled !== 'false',
+    announcement_text:
+      s.announcement_text ||
+      'Small Acts. Big Impact. Join Sanwariya Foundation in Creating a Better Tomorrow.',
     contact_email: s.contact_email || '',
     contact_phone: s.contact_phone || '',
+    whatsapp_number: s.whatsapp_number || '',
     contact_hours: s.contact_hours || '',
     office_address: s.office_address || '',
+    google_maps_embed_url: s.google_maps_embed_url || '',
     correspondence_address: s.correspondence_address || '',
     legal_structure: s.legal_structure || '',
     registration_number: s.registration_number || '',
@@ -36,9 +42,13 @@ export function getPublicSettings() {
     authorised_signatory: s.authorised_signatory || '',
     tax_exemption_verified: s.tax_exemption_verified === 'true',
     tax_exemption_note: s.tax_exemption_note || '',
-    primary_color: s.primary_color || '#063582',
-    secondary_color: s.secondary_color || '#C2410C',
-    accent_color: s.accent_color || '#D97706',
+    trust_badges: safeParseJson<Array<{ key: string; label: string; referenceNote: string; verified: boolean }>>(
+      s.trust_badges_json,
+      []
+    ),
+    primary_color: s.primary_color || '#145C43',
+    secondary_color: s.secondary_color || '#242B27',
+    accent_color: s.accent_color || '#D6A84F',
     show_recent_donors_public: s.show_recent_donors_public !== 'false',
     show_testimonials_section: s.show_testimonials_section !== 'false',
     show_impact_section: s.show_impact_section !== 'false',
@@ -49,7 +59,7 @@ export function getPublicSettings() {
     values: safeParseJson(s.values_json, []),
     why_support: safeParseJson(s.why_support_json, []),
     social_links: safeParseJson(s.social_links_json, {}),
-    seo_title: s.seo_title || 'Sanwariya Foundation | Together for a Better Tomorrow',
+    seo_title: s.seo_title || 'Sanwariya Foundation | Together, We Can Make a Difference.',
     seo_description: s.seo_description || '',
     privacy_policy: s.privacy_policy || '',
     terms_conditions: s.terms_conditions || '',

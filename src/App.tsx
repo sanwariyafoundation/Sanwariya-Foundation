@@ -1,11 +1,12 @@
 import React, { Suspense, lazy, useEffect } from 'react';
-import { Heart } from 'lucide-react';
+import { FolderHeart, Heart, Home, Layers } from 'lucide-react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
 import { HomePage } from './pages/HomePage';
+import { goToDonate } from './utils/donateNav';
 
 const AdminPage = lazy(() =>
   import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
@@ -18,6 +19,9 @@ const CampaignDetailPage = lazy(() =>
 );
 const DonatePage = lazy(() =>
   import('./pages/DonatePage').then((m) => ({ default: m.DonatePage }))
+);
+const DonationQrPayPage = lazy(() =>
+  import('./pages/DonationQrPayPage').then((m) => ({ default: m.DonationQrPayPage }))
 );
 const DonationSuccessPage = lazy(() =>
   import('./pages/DonationOutcomePages').then((m) => ({ default: m.DonationSuccessPage }))
@@ -33,6 +37,21 @@ const PoliciesDirectoryPage = lazy(() =>
 );
 const PolicyDetailPage = lazy(() =>
   import('./pages/PoliciesPages').then((m) => ({ default: m.PolicyDetailPage }))
+);
+const ProgramsListPage = lazy(() =>
+  import('./pages/ProgramsPages').then((m) => ({ default: m.ProgramsListPage }))
+);
+const ProgramDetailPage = lazy(() =>
+  import('./pages/ProgramsPages').then((m) => ({ default: m.ProgramDetailPage }))
+);
+const GalleryPage = lazy(() =>
+  import('./pages/GalleryPage').then((m) => ({ default: m.GalleryPage }))
+);
+const VolunteerPage = lazy(() =>
+  import('./pages/VolunteerPage').then((m) => ({ default: m.VolunteerPage }))
+);
+const VerifyReceiptPage = lazy(() =>
+  import('./pages/VerifyReceiptPage').then((m) => ({ default: m.VerifyReceiptPage }))
 );
 const AboutPage = lazy(() =>
   import('./pages/SecondaryPages').then((m) => ({ default: m.AboutPage }))
@@ -75,8 +94,9 @@ const PUBLIC_DOCUMENT_SLUGS = new Set([
 
 function RouteFallback() {
   return (
-    <div className="container-site py-16 text-center text-sm text-[#57534E]">
-      Loading...
+    <div className="container-site py-16 text-center text-sm text-[#485951]">
+      <div className="inline-block h-6 w-6 rounded-full border-2 border-[#DCE6DF] border-t-[#145C43] animate-spin mb-2" />
+      <p>Loading...</p>
     </div>
   );
 }
@@ -96,25 +116,31 @@ function RouteContent() {
       data?.settings.seo_description &&
       !data.settings.seo_description.startsWith('Support Sanwariya Foundation in community welfare')
         ? data.settings.seo_description
-        : 'Support Sanwariya Foundation in stray dog feeding, animal rescue, Gau Seva, and grassroots community support across India.';
+        : 'Sanwariya Foundation — Together, We Can Make a Difference. Verified charitable campaigns, stray dog feeding, Gau Seva, education, healthcare, and community welfare across India.';
 
     let title =
       data?.settings.seo_title &&
       data.settings.seo_title !== 'Sanwariya Foundation' &&
       data.settings.seo_title !== 'Sanwariya Foundation – Community Welfare & Transparent Giving'
         ? data.settings.seo_title
-        : `${org} | Together for a Better Tomorrow`;
+        : `${org} | Together, We Can Make a Difference.`;
     if (pathname === '/about') title = `${t.nav.about} – ${org}`;
     else if (pathname === '/mission-vision') title = `${t.about.heading} – ${org}`;
-    else if (pathname === '/our-work') title = `${t.nav.causes} – ${org}`;
+    else if (pathname === '/programs' || pathname.startsWith('/programs/')) title = `${t.nav.programs} – ${org}`;
+    else if (pathname === '/our-work') title = `${t.nav.programs} – ${org}`;
     else if (pathname === '/campaigns') title = `${t.nav.campaigns} – ${org}`;
+    else if (pathname === '/our-impact' || pathname === '/financial-transparency')
+      title = `${t.nav.impact} – ${org}`;
+    else if (pathname === '/gallery') title = `${t.nav.gallery} – ${org}`;
+    else if (pathname === '/volunteer') title = `${t.nav.volunteer} – ${org}`;
+    else if (pathname === '/verify-receipt') title = `${t.nav.verifyReceipt} – ${org}`;
     else if (pathname === '/donate') title = `${t.nav.donateNow} – ${org}`;
+    else if (pathname === '/donate/pay') title = `${t.qrPay.completeDonationTitle} – ${org}`;
     else if (pathname === '/donate/success') title = `${t.outcomes.thankYouTitle} – ${org}`;
     else if (pathname === '/donate/pending') title = `${t.outcomes.pendingTitle} – ${org}`;
     else if (pathname === '/donate/failed') title = `${t.outcomes.failedTitle} – ${org}`;
     else if (pathname === '/contact') title = `${t.nav.contact} – ${org}`;
     else if (pathname === '/faq') title = `${t.faq.heading} – ${org}`;
-    else if (pathname === '/financial-transparency') title = `${t.transparencyPage.heading} – ${org}`;
     else if (pathname === '/policies') title = `${t.footer.legalPolicies} – ${org}`;
     else if (pathname === '/privacy-policy') title = `${t.trust.links.privacy} – ${org}`;
     else if (pathname === '/terms-and-conditions') title = `${t.trust.links.terms} – ${org}`;
@@ -166,19 +192,30 @@ function RouteContent() {
     if (pathname === '/' || pathname === '') return <HomePage />;
     if (pathname === '/about') return <AboutPage />;
     if (pathname === '/mission-vision') return <MissionVisionPage />;
+    if (pathname === '/programs') return <ProgramsListPage />;
+    if (pathname.startsWith('/programs/')) {
+      const slug = decodeURIComponent(pathname.slice('/programs/'.length));
+      return <ProgramDetailPage slug={slug} />;
+    }
     if (pathname === '/our-work') return <OurWorkPage />;
     if (pathname === '/campaigns') return <CampaignsListPage />;
     if (pathname.startsWith('/campaigns/')) {
       const slug = decodeURIComponent(pathname.slice('/campaigns/'.length));
       return <CampaignDetailPage slug={slug} />;
     }
+    if (pathname === '/our-impact' || pathname === '/financial-transparency') {
+      return <FinancialTransparencyPage />;
+    }
+    if (pathname === '/gallery') return <GalleryPage />;
+    if (pathname === '/volunteer') return <VolunteerPage />;
+    if (pathname === '/verify-receipt') return <VerifyReceiptPage />;
     if (pathname === '/donate') return <DonatePage />;
+    if (pathname === '/donate/pay') return <DonationQrPayPage />;
     if (pathname === '/donate/success') return <DonationSuccessPage />;
     if (pathname === '/donate/pending') return <DonationPendingPage />;
     if (pathname === '/donate/failed') return <DonationFailedPage />;
     if (pathname === '/contact') return <ContactPage />;
     if (pathname === '/faq') return <FaqPage />;
-    if (pathname === '/financial-transparency') return <FinancialTransparencyPage />;
     if (pathname === '/policies') return <PoliciesDirectoryPage />;
     const cleanSlug = pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
     if (PUBLIC_DOCUMENT_SLUGS.has(cleanSlug)) {
@@ -190,7 +227,7 @@ function RouteContent() {
         <h1 className="heading-section">
           {lang === 'hi' ? 'पेज नहीं मिला' : 'Page Not Found'}
         </h1>
-        <p className="text-sm text-[#57534E]">
+        <p className="text-sm text-[#485951]">
           {lang === 'hi'
             ? 'आप जिस पेज को खोज रहे हैं वह उपलब्ध नहीं है।'
             : 'The page you requested does not exist on Sanwariya Foundation.'}
@@ -202,30 +239,82 @@ function RouteContent() {
     );
   };
 
-  const showMobileStickyDonate = !pathname.startsWith('/donate');
+  const showMobileBottomNav = !pathname.startsWith('/donate');
+  const isHome = pathname === '/' || pathname === '';
+  const isCampaigns = pathname.startsWith('/campaigns');
+  const isPrograms = pathname.startsWith('/programs') || pathname.startsWith('/our-work');
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1917]">
+    <div className="min-h-screen flex flex-col bg-[#F4F8F5] text-[#17241E]">
       <Header />
       <main className="flex-1">
-        <Suspense fallback={<RouteFallback />}>{renderPage()}</Suspense>
+        <div key={pathname} className="animate-page-enter">
+          <Suspense fallback={<RouteFallback />}>{renderPage()}</Suspense>
+        </div>
       </main>
       <Footer />
 
-      {showMobileStickyDonate && (
-        <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/98 border-t border-[#E6DFD3] px-4 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(28,25,23,0.08)]">
-          <a
-            href="/donate"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('/donate');
-            }}
-            className="btn-primary w-full !min-h-[44px]"
-          >
-            <Heart className="w-4 h-4 fill-current" aria-hidden="true" />
-            <span>{t.nav.donateNow}</span>
-          </a>
-        </div>
+      {showMobileBottomNav && (
+        <nav
+          aria-label="Mobile quick actions"
+          className="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/98 backdrop-blur-xs border-t border-[#DCE6DF] px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_18px_rgba(20,92,67,0.08)]"
+        >
+          <div className="grid grid-cols-4 gap-1 h-[48px] items-center">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/');
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 h-full rounded-lg text-[11px] font-medium transition-colors ${
+                isHome ? 'text-[#145C43] font-semibold' : 'text-[#485951]'
+              }`}
+            >
+              <Home className="w-4 h-4" aria-hidden="true" />
+              <span className="truncate max-w-full px-0.5">{t.nav.home}</span>
+            </a>
+
+            <a
+              href="/campaigns"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/campaigns');
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 h-full rounded-lg text-[11px] font-medium transition-colors ${
+                isCampaigns ? 'text-[#145C43] font-semibold' : 'text-[#485951]'
+              }`}
+            >
+              <FolderHeart className="w-4 h-4" aria-hidden="true" />
+              <span className="truncate max-w-full px-0.5">{t.nav.campaigns}</span>
+            </a>
+
+            <a
+              href="/programs"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/programs');
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 h-full rounded-lg text-[11px] font-medium transition-colors ${
+                isPrograms ? 'text-[#145C43] font-semibold' : 'text-[#485951]'
+              }`}
+            >
+              <Layers className="w-4 h-4" aria-hidden="true" />
+              <span className="truncate max-w-full px-0.5">{t.nav.programs}</span>
+            </a>
+
+            <a
+              href="/donate"
+              onClick={(e) => {
+                e.preventDefault();
+                goToDonate(navigate);
+              }}
+              className="flex items-center justify-center gap-1.5 h-[40px] mx-0.5 rounded-xl bg-[#145C43] hover:bg-[#0F4733] active:scale-[0.98] text-white text-xs font-semibold shadow-xs transition-all"
+            >
+              <Heart className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
+              <span className="truncate">{lang === 'hi' ? 'दान करें' : 'Donate'}</span>
+            </a>
+          </div>
+        </nav>
       )}
     </div>
   );

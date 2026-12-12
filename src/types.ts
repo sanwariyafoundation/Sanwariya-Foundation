@@ -1,12 +1,23 @@
+export interface TrustBadgeSetting {
+  key: string;
+  label: string;
+  referenceNote: string;
+  verified: boolean;
+}
+
 export interface PublicSettings {
   org_name: string;
   org_tagline: string;
   logo_url: string;
   website_domain: string;
+  announcement_enabled: boolean;
+  announcement_text: string;
   contact_email: string;
   contact_phone: string;
+  whatsapp_number: string;
   contact_hours: string;
   office_address: string;
+  google_maps_embed_url: string;
   correspondence_address?: string;
   legal_structure?: string;
   registration_number?: string;
@@ -18,6 +29,7 @@ export interface PublicSettings {
   authorised_signatory?: string;
   tax_exemption_verified: boolean;
   tax_exemption_note: string;
+  trust_badges: TrustBadgeSetting[];
   primary_color: string;
   secondary_color: string;
   accent_color: string;
@@ -105,6 +117,20 @@ export interface ImpactMetric {
   sort_order: number;
 }
 
+export interface ImpactStoryItem {
+  id: number;
+  title: string;
+  program_name: string;
+  summary: string;
+  story_text: string;
+  image_url: string;
+  location: string;
+  consent_verified: number;
+  is_published: number;
+  sort_order: number;
+  created_at: string;
+}
+
 export interface DonationTier {
   id: number;
   amount_paise: number;
@@ -164,15 +190,17 @@ export interface BootstrapData {
   categories: CampaignCategory[];
   campaigns: Campaign[];
   impactMetrics: ImpactMetric[];
+  impactStories: ImpactStoryItem[];
   donationTiers: DonationTier[];
   recentDonations: RecentDonationPublic[];
   galleryItems: GalleryItem[];
   testimonials: TestimonialItem[];
   faqs: FaqItem[];
   paymentConfig: {
-    mode: 'razorpay' | 'sandbox';
+    mode: 'razorpay' | 'upi_qr' | 'unconfigured';
     razorpayKeyId: string | null;
     currency: string;
+    recurringEnabled: boolean;
   };
 }
 

@@ -4,8 +4,8 @@
   "description": "Sanwariya Foundation — Together for a Better Tomorrow. Transparent community welfare, education, nutrition, and healthcare initiatives across India.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF7F2",
-  "theme_color": "#063582",
+  "background_color": "#F8F6EF",
+  "theme_color": "#145C43",
   "icons": [
     {
       "src": "/icon-192.png",
