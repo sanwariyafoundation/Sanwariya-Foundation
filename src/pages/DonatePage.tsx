@@ -1,11 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown, ChevronUp, Heart, Lock } from 'lucide-react';
+import { ArrowLeft, Heart, Lock, QrCode } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { getLocalizedCampaign } from '../i18n/campaignCopy';
 import { consumeDonatePrefill } from '../utils/donateNav';
 import { formatInrRupees } from '../utils/format';
+import {
+  createPendingFallbackQrSession,
+  OFFICIAL_BASE_UPI,
+  savePendingQrSession,
+} from '../utils/qrSession';
 
 const MIN_DONATION_RUPEES = 22;
 const SUGGESTED_AMOUNTS = [101, 251, 501, 1100, 2500, 5000] as const;
@@ -24,6 +29,24 @@ function createIdempotencyKey(): string {
     return crypto.randomUUID();
   }
   return `don_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+}
+
+interface CreateOrderResponse {
+  error?: string;
+  message?: string;
+  errorMessage?: string;
+  orderId?: string;
+  receiptNumber?: string;
+  accessToken?: string;
+  amountPaise?: number;
+  amountFormatted?: string;
+  paymentGateway?: string;
+  mode?: string;
+  beneficiaryLabel?: string;
+  upiUri?: string;
+  qrDataUrl?: string;
+  expiresAt?: string;
+  campaignTitle?: string;
 }
 
 export const DonatePage: React.FC = () => {
@@ -55,13 +78,6 @@ export const DonatePage: React.FC = () => {
       ? String(initialAmountParam)
       : ''
   );
-
-  // Optional collapsible donor details (collapsed by default for minimal-friction giving)
-  const [showDonorFields, setShowDonorFields] = useState(false);
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [pan, setPan] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -108,6 +124,31 @@ export const DonatePage: React.FC = () => {
     setError(null);
   };
 
+  const postCreateOrder = async (
+    payload: { campaignId: number | null; amountRupees: number; idempotencyKey: string },
+    idempotencyKey: string
+  ): Promise<{ ok: boolean; status: number; data: CreateOrderResponse }> => {
+    const res = await fetch('/api/donations/create-order', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const rawText = await res.text();
+    let parsed: CreateOrderResponse = {};
+    if (rawText) {
+      try {
+        parsed = JSON.parse(rawText) as CreateOrderResponse;
+      } catch {
+        parsed = {};
+      }
+    }
+    return { ok: res.ok, status: res.status, data: parsed };
+  };
+
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
@@ -118,60 +159,89 @@ export const DonatePage: React.FC = () => {
       return;
     }
 
-    const cleanName = fullName.trim();
-    const cleanEmail = email.trim();
-    const cleanPhone = phone.trim();
-    const cleanPan = pan.trim().toUpperCase();
-
-    if (cleanPan && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(cleanPan)) {
-      setError(
-        lang === 'hi'
-          ? 'पैन नंबर 10 अक्षरों के मानक प्रारूप में होना चाहिए (जैसे ABCDE1234F)।'
-          : 'PAN must follow the standard 10-character format (e.g. ABCDE1234F).'
-      );
+    const amountPaise = Math.round(effectiveAmount * 100);
+    if (!Number.isSafeInteger(amountPaise) || amountPaise < MIN_DONATION_RUPEES * 100) {
+      setError(t.donatePage.errors.minAmount);
       return;
     }
 
-    const attemptSig = `${selectedCampaignId || 'general'}|${Math.round(
-      effectiveAmount * 100
-    )}|${cleanName}|${cleanEmail}|${cleanPhone}|${cleanPan}`;
+    const attemptSig = `${selectedCampaignId || 'general'}|${amountPaise}`;
     if (attemptRef.current.signature !== attemptSig) {
       attemptRef.current = { signature: attemptSig, key: createIdempotencyKey() };
     }
     const idempotencyKey = attemptRef.current.key;
+    const requestPayload = {
+      campaignId: selectedCampaignId ? Number(selectedCampaignId) : null,
+      amountRupees: effectiveAmount,
+      idempotencyKey,
+    };
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/donations/create-order', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Idempotency-Key': idempotencyKey,
-        },
-        body: JSON.stringify({
-          campaignId: selectedCampaignId ? Number(selectedCampaignId) : null,
-          amountRupees: effectiveAmount,
-          fullName: cleanName || undefined,
-          email: cleanEmail || undefined,
-          phone: cleanPhone || undefined,
-          pan: cleanPan || undefined,
-          idempotencyKey,
-        }),
-      });
-
-      const orderData = (await res.json()) as {
-        error?: string;
-        orderId?: string;
-        receiptNumber?: string;
-        accessToken?: string;
-      };
-
-      if (!res.ok || !orderData.orderId || !orderData.receiptNumber || !orderData.accessToken) {
-        throw new Error(orderData.error || t.donatePage.errors.generic);
+      let attempt: { ok: boolean; status: number; data: CreateOrderResponse } | null = null;
+      try {
+        attempt = await postCreateOrder(requestPayload, idempotencyKey);
+        if (!attempt.ok && attempt.status >= 500) {
+          await new Promise((r) => window.setTimeout(r, 250));
+          attempt = await postCreateOrder(requestPayload, idempotencyKey);
+        }
+      } catch {
+        attempt = null;
       }
 
-      const refParam = encodeURIComponent(orderData.receiptNumber);
-      const tokenParam = encodeURIComponent(orderData.accessToken);
+      // Surface genuine 4xx validation rejections (e.g. amount < ₹22) cleanly
+      if (attempt && !attempt.ok && attempt.status >= 400 && attempt.status < 500) {
+        const validationMsg =
+          attempt.data.error || attempt.data.message || t.donatePage.errors.generic;
+        setError(validationMsg);
+        return;
+      }
+
+      const orderData = attempt?.data;
+      if (
+        attempt?.ok &&
+        orderData?.orderId &&
+        orderData?.receiptNumber &&
+        orderData?.accessToken
+      ) {
+        if (orderData.upiUri && orderData.qrDataUrl) {
+          savePendingQrSession({
+            receiptNumber: orderData.receiptNumber,
+            accessToken: orderData.accessToken,
+            gatewayOrderId: orderData.orderId,
+            amountPaise: orderData.amountPaise || amountPaise,
+            amountFormatted: orderData.amountFormatted || (amountPaise / 100).toFixed(2),
+            currency: 'INR',
+            campaignTitle: orderData.campaignTitle || selectedCampaignLabel,
+            campaignSlug: selectedCampaign?.slug || null,
+            paymentGateway: orderData.mode === 'razorpay' ? 'razorpay' : 'upi_qr',
+            beneficiaryLabel: orderData.beneficiaryLabel || OFFICIAL_BASE_UPI.payeeName,
+            upiUri: orderData.upiUri,
+            qrDataUrl: orderData.qrDataUrl,
+            expiresAt:
+              orderData.expiresAt || new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+            createdAt: new Date().toISOString(),
+            isClientGeneratedPending: false,
+          });
+        }
+
+        const refParam = encodeURIComponent(orderData.receiptNumber);
+        const tokenParam = encodeURIComponent(orderData.accessToken);
+        attemptRef.current = { signature: '', key: createIdempotencyKey() };
+        navigate(`/donate/pay?ref=${refParam}&token=${tokenParam}`);
+        return;
+      }
+
+      // Fallback when backend/serverless is temporarily unreachable:
+      // Generate an exact amount-locked PENDING QR from the official base UPI QR (never marks SUCCESS)
+      const fallbackPendingSession = await createPendingFallbackQrSession({
+        amountPaise,
+        campaignTitle: selectedCampaignLabel,
+        campaignSlug: selectedCampaign?.slug || null,
+      });
+      savePendingQrSession(fallbackPendingSession);
+      const refParam = encodeURIComponent(fallbackPendingSession.receiptNumber);
+      const tokenParam = encodeURIComponent(fallbackPendingSession.accessToken);
       attemptRef.current = { signature: '', key: createIdempotencyKey() };
       navigate(`/donate/pay?ref=${refParam}&token=${tokenParam}`);
     } catch (err) {
@@ -256,87 +326,6 @@ export const DonatePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="border border-[#DCE6DF] rounded-xl bg-[#F4F8F5]">
-            <button
-              type="button"
-              onClick={() => setShowDonorFields((prev) => !prev)}
-              className="w-full px-4 py-3 min-h-[46px] flex items-center justify-between text-xs font-medium text-[#485951] hover:text-[#17241E] cursor-pointer"
-            >
-              <span>
-                {lang === 'hi'
-                  ? 'रसीद के लिए नाम / विवरण जोड़ें (वैकल्पिक)'
-                  : 'Add Donor Details for Receipt (Optional)'}
-              </span>
-              {showDonorFields ? (
-                <ChevronUp className="w-4 h-4 shrink-0" />
-              ) : (
-                <ChevronDown className="w-4 h-4 shrink-0" />
-              )}
-            </button>
-
-            {showDonorFields && (
-              <div className="px-4 pb-4 pt-2 space-y-3 border-t border-[#DCE6DF]">
-                <div>
-                  <label htmlFor="donor-name" className="block text-xs font-medium text-[#485951] mb-1">
-                    {lang === 'hi' ? 'पूरा नाम' : 'Full Name'}
-                  </label>
-                  <input
-                    id="donor-name"
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder={t.donatePage.fullNamePlaceholder}
-                    className="input-field"
-                  />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="donor-phone" className="block text-xs font-medium text-[#485951] mb-1">
-                      {lang === 'hi' ? 'मोबाइल / व्हाट्सएप' : 'Mobile / WhatsApp'}
-                    </label>
-                    <input
-                      id="donor-phone"
-                      type="tel"
-                      inputMode="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder={t.donatePage.phonePlaceholder}
-                      className="input-field"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="donor-email" className="block text-xs font-medium text-[#485951] mb-1">
-                      {lang === 'hi' ? 'ईमेल' : 'Email'}
-                    </label>
-                    <input
-                      id="donor-email"
-                      type="email"
-                      inputMode="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder={t.donatePage.emailPlaceholder}
-                      className="input-field"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="donor-pan" className="block text-xs font-medium text-[#485951] mb-1">
-                    {t.donatePage.panLabel}
-                  </label>
-                  <input
-                    id="donor-pan"
-                    type="text"
-                    maxLength={10}
-                    value={pan}
-                    onChange={(e) => setPan(e.target.value.toUpperCase())}
-                    placeholder="ABCDE1234F"
-                    className="input-field font-mono uppercase"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
           {error && (
             <p
               role="alert"
@@ -354,14 +343,25 @@ export const DonatePage: React.FC = () => {
             {submitting ? (
               <Lock className="w-4 h-4" />
             ) : (
-              <Heart className="w-4 h-4 fill-current" aria-hidden="true" />
+              <QrCode className="w-4 h-4 shrink-0" aria-hidden="true" />
             )}
             <span>
               {submitting
                 ? t.donatePage.creatingOrder
-                : `${t.donatePage.proceedBtn} ${displayAmountLabel}`}
+                : lang === 'hi'
+                ? `${displayAmountLabel} का QR से भुगतान करें`
+                : `Pay ${displayAmountLabel} with QR`}
             </span>
           </button>
+
+          <p className="flex items-center justify-center gap-1.5 text-xs text-[#485951] text-center">
+            <Heart className="w-3.5 h-3.5 text-[#145C43] shrink-0" aria-hidden="true" />
+            <span>
+              {lang === 'hi'
+                ? 'PhonePe, GPay, Paytm और BHIM के लिए सटीक राशि वाला डायनामिक UPI QR'
+                : 'Exact amount-locked dynamic UPI QR for PhonePe, GPay, Paytm & BHIM'}
+            </span>
+          </p>
         </form>
       </div>
     </div>

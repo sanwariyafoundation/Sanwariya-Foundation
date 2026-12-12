@@ -18,6 +18,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { formatInrFromPaise } from '../utils/format';
+import { clearPendingQrSession, loadPendingQrSession } from '../utils/qrSession';
 
 type PaymentState =
   | 'INITIATED'
@@ -99,8 +100,37 @@ export const DonationQrPayPage: React.FC = () => {
   const ref = queryParams.get('ref') || '';
   const token = queryParams.get('token') || '';
 
-  const [record, setRecord] = useState<QrStatusRecord | null>(null);
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [initialCached] = useState<QrStatusRecord | null>(() => {
+    const cached = loadPendingQrSession(ref, token);
+    if (!cached) return null;
+    return {
+      receiptNumber: cached.receiptNumber,
+      status: 'pending',
+      paymentState: 'PENDING',
+      amountPaise: cached.amountPaise,
+      amountFormatted: cached.amountFormatted,
+      currency: cached.currency,
+      donorDisplayName: 'Supporter',
+      isAnonymous: false,
+      campaignTitle: cached.campaignTitle,
+      campaignSlug: cached.campaignSlug,
+      paymentGateway: cached.paymentGateway,
+      gatewayOrderId: cached.gatewayOrderId,
+      gatewayQrId: null,
+      gatewayPaymentId: null,
+      beneficiaryLabel: cached.beneficiaryLabel,
+      upiUri: cached.upiUri,
+      qrDataUrl: cached.qrDataUrl,
+      expiresAt: cached.expiresAt,
+      utrNumber: null,
+      createdAt: cached.createdAt,
+      verifiedAt: null,
+      receipt: null,
+    };
+  });
+
+  const [record, setRecord] = useState<QrStatusRecord | null>(initialCached);
+  const [initialLoading, setInitialLoading] = useState(!initialCached);
   const [checking, setChecking] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -120,6 +150,7 @@ export const DonationQrPayPage: React.FC = () => {
       const refQ = encodeURIComponent(ref);
       const tokenQ = encodeURIComponent(token);
       if (next.status === 'verified' && next.paymentState === 'SUCCESS' && next.receipt) {
+        clearPendingQrSession(ref);
         await refresh().catch(() => undefined);
         navigate(`/donate/success?ref=${refQ}&token=${tokenQ}`);
         return true;
@@ -129,6 +160,7 @@ export const DonationQrPayPage: React.FC = () => {
         next.status === 'refunded' ||
         TERMINAL_NON_SUCCESS_STATES.has(next.paymentState)
       ) {
+        clearPendingQrSession(ref);
         navigate(`/donate/failed?ref=${refQ}&token=${tokenQ}`);
         return true;
       }
@@ -152,9 +184,26 @@ export const DonationQrPayPage: React.FC = () => {
             recheck ? '&recheck=1' : ''
           }`
         );
-        const json = (await res.json()) as QrStatusRecord & { error?: string };
-        if (!res.ok) {
-          throw new Error(json.error || 'Unable to load payment session.');
+        const rawText = await res.text();
+        let json: (QrStatusRecord & { error?: string }) | null = null;
+        if (rawText) {
+          try {
+            json = JSON.parse(rawText) as QrStatusRecord & { error?: string };
+          } catch {
+            json = null;
+          }
+        }
+        if (!res.ok || !json || !json.receiptNumber) {
+          // If a valid PENDING QR preview is active (e.g. cold serverless container), stay strictly PENDING
+          if (initialCached) {
+            if (recheck && !background) {
+              setError(
+                'Payment is still awaiting verification from the bank / payment gateway. Please wait a moment after paying or submit your UTR reference below.'
+              );
+            }
+            return;
+          }
+          throw new Error(json?.error || 'Unable to load payment session.');
         }
         setRecord(json);
         if (json.utrNumber && !utrInput) {
@@ -162,7 +211,7 @@ export const DonationQrPayPage: React.FC = () => {
         }
         await handleStateRedirects(json);
       } catch (err) {
-        if (!background) {
+        if (!background && !initialCached) {
           setError(err instanceof Error ? err.message : 'Unable to check payment status.');
         }
       } finally {
@@ -170,12 +219,12 @@ export const DonationQrPayPage: React.FC = () => {
         if (!background) setChecking(false);
       }
     },
-    [handleStateRedirects, ref, token, utrInput]
+    [handleStateRedirects, initialCached, ref, token, utrInput]
   );
 
   useEffect(() => {
-    void fetchStatus(false, false);
-  }, [fetchStatus]);
+    void fetchStatus(false, Boolean(initialCached));
+  }, [fetchStatus, initialCached]);
 
   // Automatic polling while payment is active (PENDING / INITIATED / PROCESSING)
   useEffect(() => {
@@ -473,7 +522,7 @@ export const DonationQrPayPage: React.FC = () => {
                 )}
 
                 <a
-                  href={qrEndpointUrl}
+                  href={qrImgSrc}
                   download={`sanwariya-qr-${record.receiptNumber}.png`}
                   className="btn-secondary w-full !min-h-[46px]"
                 >

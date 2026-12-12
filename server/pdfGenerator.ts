@@ -1,6 +1,7 @@
 import fs from 'fs';
+import { createRequire } from 'module';
 import path from 'path';
-import PDFDocument from 'pdfkit';
+import type PDFKit from 'pdfkit';
 import type { CentralFoundationInfo } from './docsCatalog.ts';
 import {
   BRAND_EMBLEM_PATH,
@@ -9,6 +10,36 @@ import {
   DOC_SOURCES_DIR,
   FONTS_DIR,
 } from './paths.ts';
+
+type PdfDocumentConstructor = new (options?: PDFKit.PDFDocumentOptions) => PDFKit.PDFDocument;
+let cachedPdfDocCtor: Promise<PdfDocumentConstructor> | null = null;
+
+async function loadPdfDocumentConstructor(): Promise<PdfDocumentConstructor> {
+  if (!cachedPdfDocCtor) {
+    cachedPdfDocCtor = (async () => {
+      const baseDir = typeof __dirname !== 'undefined' ? __dirname : process.cwd();
+      const standaloneCandidates = [
+        path.resolve(process.cwd(), 'node_modules', 'pdfkit', 'js', 'pdfkit.standalone.js'),
+        path.resolve(baseDir, '..', 'node_modules', 'pdfkit', 'js', 'pdfkit.standalone.js'),
+        path.resolve(baseDir, '..', '..', 'node_modules', 'pdfkit', 'js', 'pdfkit.standalone.js'),
+      ];
+      for (const candidate of standaloneCandidates) {
+        if (fs.existsSync(candidate)) {
+          const req = createRequire(candidate);
+          const loaded = req(candidate) as {
+            default?: PdfDocumentConstructor;
+          } & PdfDocumentConstructor;
+          return typeof loaded.default === 'function' ? loaded.default : loaded;
+        }
+      }
+      const mod = (await import('pdfkit')) as unknown as {
+        default?: PdfDocumentConstructor;
+      } & PdfDocumentConstructor;
+      return typeof mod.default === 'function' ? mod.default : mod;
+    })();
+  }
+  return cachedPdfDocCtor;
+}
 
 export { DOC_PDFS_DIR, DOC_SOURCES_DIR };
 
@@ -42,13 +73,13 @@ function registerFonts(doc: PDFKit.PDFDocument): {
     fs.existsSync(FONT_PATHS.deva) && fs.existsSync(FONT_PATHS.devaBold);
 
   if (hasNoto) {
-    doc.registerFont('SF-Sans', FONT_PATHS.sans);
-    doc.registerFont('SF-SansBold', FONT_PATHS.sansBold);
-    doc.registerFont('SF-SerifBold', FONT_PATHS.serifBold);
+    doc.registerFont('SF-Sans', fs.readFileSync(FONT_PATHS.sans));
+    doc.registerFont('SF-SansBold', fs.readFileSync(FONT_PATHS.sansBold));
+    doc.registerFont('SF-SerifBold', fs.readFileSync(FONT_PATHS.serifBold));
   }
   if (hasDeva) {
-    doc.registerFont('SF-Deva', FONT_PATHS.deva);
-    doc.registerFont('SF-DevaBold', FONT_PATHS.devaBold);
+    doc.registerFont('SF-Deva', fs.readFileSync(FONT_PATHS.deva));
+    doc.registerFont('SF-DevaBold', fs.readFileSync(FONT_PATHS.devaBold));
   }
   return { hasNoto, hasDeva };
 }
@@ -147,7 +178,7 @@ function drawLogoMark(
     const candidate = path.resolve(process.cwd(), info.logo_url.replace(/^\/+/, ''));
     if (candidate.startsWith(uploadsBase + path.sep) && fs.existsSync(candidate)) {
       try {
-        doc.image(candidate, x, y, { fit: [fitW, fitH] });
+        doc.image(fs.readFileSync(candidate), x, y, { fit: [fitW, fitH] });
         return;
       } catch {
         // Fallback to official brand PNG on disk
@@ -160,7 +191,7 @@ function drawLogoMark(
   for (const assetPath of [officialPath, fallbackPath]) {
     if (fs.existsSync(assetPath)) {
       try {
-        doc.image(assetPath, x, y, { fit: [fitW, fitH], align: 'center', valign: 'center' });
+        doc.image(fs.readFileSync(assetPath), x, y, { fit: [fitW, fitH], align: 'center', valign: 'center' });
         return;
       } catch {
         // Try next path or clean navy monogram box
@@ -187,10 +218,11 @@ function ensureSpace(doc: PDFKit.PDFDocument, neededHeight: number): void {
   }
 }
 
-export function buildDocumentPdfBuffer(
+export async function buildDocumentPdfBuffer(
   input: PdfDocumentInput,
   info: CentralFoundationInfo
 ): Promise<Buffer> {
+  const PDFDocument = await loadPdfDocumentConstructor();
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
       size: 'A4',

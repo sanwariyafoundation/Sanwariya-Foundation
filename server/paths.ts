@@ -2,17 +2,28 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
+function isWritableDir(dirPath: string): boolean {
+  try {
+    fs.accessSync(dirPath, fs.constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const IS_SERVERLESS = Boolean(
   process.env.NETLIFY ||
     process.env.AWS_LAMBDA_FUNCTION_NAME ||
-    process.env.LAMBDA_TASK_ROOT
+    process.env.LAMBDA_TASK_ROOT ||
+    !isWritableDir(process.cwd())
 );
 
 function findExistingDir(relativeSegments: string[]): string {
+  const baseDir = typeof __dirname !== 'undefined' ? __dirname : process.cwd();
   const candidates = [
     path.resolve(process.cwd(), ...relativeSegments),
-    path.resolve(import.meta.dirname || process.cwd(), '..', ...relativeSegments),
-    path.resolve(import.meta.dirname || process.cwd(), '..', '..', ...relativeSegments),
+    path.resolve(baseDir, '..', ...relativeSegments),
+    path.resolve(baseDir, '..', '..', ...relativeSegments),
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {

@@ -37,7 +37,10 @@ async function getHandler(): Promise<ServerlessHandler> {
       return serverless(wrapper, {
         binary: ['application/pdf', 'image/*', 'application/octet-stream'],
       });
-    })();
+    })().catch((err) => {
+      cachedHandlerPromise = null;
+      throw err;
+    });
   }
   return cachedHandlerPromise;
 }
@@ -46,6 +49,20 @@ export const handler = async (
   event: Parameters<ServerlessHandler>[0],
   context: Parameters<ServerlessHandler>[1]
 ) => {
-  const fn = await getHandler();
-  return fn(event, context);
+  try {
+    const fn = await getHandler();
+    return await fn(event, context);
+  } catch (err) {
+    console.error('Netlify API handler error:', err);
+    return {
+      statusCode: 500,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+      },
+      body: JSON.stringify({
+        error: 'The donation service encountered a temporary server error. Please try again.',
+      }),
+    };
+  }
 };

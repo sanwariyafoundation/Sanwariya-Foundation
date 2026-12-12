@@ -932,7 +932,7 @@ function seedDocumentationSystem(): void {
       for (const seed of ALL_DOCUMENT_SEEDS) {
         if (!brandedDocCodes.has(seed.docCode)) continue;
         const res = updateUntouchedDoc.run(seed.contentMarkdown, seed.docCode);
-        if (res.changes > 0) {
+        if (res.changes > 0 && !IS_SERVERLESS) {
           writeEditableSourceFile(seed.docCode, seed.contentMarkdown);
         }
       }

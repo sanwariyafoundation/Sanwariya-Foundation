@@ -60,7 +60,8 @@ function getRazorpayCredentials(): {
 
 /**
  * Verified Foundation Base UPI parameters extracted from the official attached QR
- * (public/assets/aistudio/image_54bb8687.png -> upi://pay?pa=golaaq@ibl&pn=DHAN%20BAI%20DEVI&mc=0000&mode=02&purpose=00).
+ * (public/assets/aistudio/image_1b69ce0a.jpeg & public/assets/aistudio/image_54bb8687.png
+ *  -> upi://pay?pa=golaaq@ibl&pn=DHAN%20BAI%20DEVI&mc=0000&mode=02&purpose=00).
  * Server env variables FOUNDATION_UPI_ID / FOUNDATION_UPI_NAME may override when switching accounts.
  */
 export function getBaseUpiConfig(): {

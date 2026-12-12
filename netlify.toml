@@ -14,7 +14,8 @@
     "data/sanwariya.db",
     "server/fonts/**",
     "public/assets/branding/**",
-    "public/assets/hero/**"
+    "public/assets/hero/**",
+    "node_modules/pdfkit/js/pdfkit.standalone.js"
   ]
 
 # Backend API & dynamic endpoints via Netlify Functions
