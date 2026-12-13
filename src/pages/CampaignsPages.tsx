@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Calendar,
@@ -18,12 +18,25 @@ import { getLocalizedCampaign } from '../i18n/campaignCopy';
 import type { Campaign, RecentDonationPublic } from '../types';
 import { formatDateShort, formatInrFromPaise } from '../utils/format';
 import { goToDonate } from '../utils/donateNav';
+import { trackViewContent } from '../utils/metaPixel';
 
 export const CampaignsListPage: React.FC = () => {
   const { data } = useSiteData();
   const { lang, t } = useLanguage();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
+  const viewedListRef = useRef(false);
+
+  useEffect(() => {
+    if (viewedListRef.current) return;
+    viewedListRef.current = true;
+    trackViewContent({
+      contentName: 'Sanwariya Foundation Campaigns',
+      contentCategory: 'Campaigns',
+      contentIds: ['all-campaigns'],
+      contentType: 'product_group',
+    });
+  }, []);
 
   const campaigns = data?.campaigns || [];
   const categories = data?.categories || [];
@@ -160,10 +173,21 @@ export const CampaignDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
     };
   }, [slug, data?.campaigns]);
 
+  const viewedSlugRef = useRef<string>('');
+
   useEffect(() => {
     if (!campaign) return;
     const localized = getLocalizedCampaign(campaign, lang);
     document.title = `${localized.title} – ${t.orgName}`;
+    if (viewedSlugRef.current !== campaign.slug) {
+      viewedSlugRef.current = campaign.slug;
+      trackViewContent({
+        contentName: localized.title,
+        contentCategory: localized.categoryName,
+        contentIds: [campaign.slug],
+        contentType: 'product',
+      });
+    }
   }, [campaign, lang, t.orgName]);
 
   if (loading) {

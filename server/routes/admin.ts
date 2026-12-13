@@ -4,6 +4,7 @@ import fs from 'fs';
 import multer from 'multer';
 import path from 'path';
 import { db } from '../db.ts';
+import { dispatchMetaDonateForDonation, getMetaCapiEnvStatus } from '../metaCapi.ts';
 import { UPLOADS_DIR } from '../paths.ts';
 import { getAllSettingsMap, getPublicSettings, logAudit, queryCampaigns } from '../queries.ts';
 import {
@@ -573,7 +574,7 @@ adminRouter.get('/donations/export.csv', requireAdmin, (_req: AdminRequest, res)
 });
 
 // Controlled reconciliation only (requires explicit bank/gateway reference & audit note)
-adminRouter.post('/donations/:id/reconcile', requireAdmin, requirePermission('*'), (req: AdminRequest, res) => {
+adminRouter.post('/donations/:id/reconcile', requireAdmin, requirePermission('*'), async (req: AdminRequest, res) => {
   const donationId = Number(req.params.id);
   const gatewayPaymentId = String(req.body?.gatewayPaymentId || '').trim();
   const auditNote = String(req.body?.auditNote || '').trim();
@@ -621,13 +622,29 @@ adminRouter.post('/donations/:id/reconcile', requireAdmin, requirePermission('*'
     return;
   }
 
+  const duplicateRef = db
+    .prepare('SELECT id FROM donations WHERE (gateway_payment_id = ? OR utr_number = ?) AND id != ?')
+    .get(gatewayPaymentId, gatewayPaymentId, donationId) as { id: number } | undefined;
+  if (duplicateRef) {
+    res.status(409).json({
+      error: 'This gateway or bank UTR reference is already linked to another donation record.',
+    });
+    return;
+  }
+
   const settings = getPublicSettings();
   const ref80g = settings.tax_exemption_verified ? `80G-${donation.receipt_number}` : '';
 
-  db.transaction(() => {
-    db.prepare(
-      "UPDATE donations SET status = 'verified', payment_state = 'SUCCESS', receipt_generated = 1, receipt_80g_ref = ?, gateway_payment_id = ?, verified_at = datetime('now'), updated_at = datetime('now') WHERE id = ?"
-    ).run(ref80g, gatewayPaymentId, donationId);
+  const updated = db.transaction(() => {
+    const upd = db
+      .prepare(
+        "UPDATE donations SET status = 'verified', payment_state = 'SUCCESS', receipt_generated = 1, receipt_80g_ref = ?, gateway_payment_id = ?, verified_at = datetime('now'), updated_at = datetime('now') WHERE id = ? AND status != 'verified'"
+      )
+      .run(ref80g, gatewayPaymentId, donationId);
+
+    if (upd.changes === 0) {
+      return false;
+    }
 
     db.prepare(
       `
@@ -677,18 +694,31 @@ adminRouter.post('/donations/:id/reconcile', requireAdmin, requirePermission('*'
       gatewayPaymentId,
       JSON.stringify({ adminUserId: req.adminUser!.id })
     );
+
+    return true;
   })();
+
+  if (!updated) {
+    res.status(400).json({ error: 'Donation is already verified.' });
+    return;
+  }
+
+  const capiResult = await dispatchMetaDonateForDonation(donationId);
 
   logAudit({
     adminUserId: req.adminUser!.id,
     action: 'donation_reconciled',
     entityType: 'donations',
     entityId: donationId,
-    details: { gatewayPaymentId, auditNote },
+    details: { gatewayPaymentId, auditNote, metaCapiStatus: capiResult.status },
     ipAddress: getClientIp(req),
   });
 
-  res.json({ ok: true });
+  res.json({
+    ok: true,
+    metaDonateEventId: capiResult.eventId || null,
+    metaCapiStatus: capiResult.status,
+  });
 });
 
 // Donors CRM
@@ -1311,6 +1341,7 @@ adminRouter.get('/settings', requireAdmin, (_req, res) => {
       razorpayConfigured: Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
       webhookConfigured: Boolean(process.env.RAZORPAY_WEBHOOK_SECRET),
     },
+    metaTrackingStatus: getMetaCapiEnvStatus(),
   });
 });
 

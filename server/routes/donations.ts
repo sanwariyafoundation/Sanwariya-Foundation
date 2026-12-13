@@ -3,6 +3,12 @@ import express from 'express';
 import QRCode from 'qrcode';
 import { db } from '../db.ts';
 import { getCentralFoundationInfo } from '../docsCatalog.ts';
+import { claimSharedDispatchLock, finalizeSharedDispatchLock } from '../idempotencyStore.ts';
+import {
+  buildDonateEventId,
+  dispatchMetaDonateForDonation,
+  saveDonationTrackingContext,
+} from '../metaCapi.ts';
 import { generateDonationReceiptPdfBuffer } from '../pdfGenerator.ts';
 import { getAllSettingsMap, getPublicSettings } from '../queries.ts';
 import { isValidEmail, isValidPhone, rateLimit, safeCompareHex } from '../security.ts';
@@ -280,7 +286,15 @@ export function applyVerifiedPayment(params: {
   expectedAmountPaise?: number;
   expectedCurrency?: string;
   qrId?: string;
-}): { status: string; paymentState: PaymentState; receiptNumber: string; accessToken: string } | null {
+}): {
+  status: string;
+  paymentState: PaymentState;
+  receiptNumber: string;
+  accessToken: string;
+  donationId: number;
+  newlyVerified: boolean;
+  metaDonateEventId: string;
+} | null {
   return db.transaction(() => {
     const donation = (
       params.qrId
@@ -348,6 +362,9 @@ export function applyVerifiedPayment(params: {
         paymentState: 'SUCCESS' as PaymentState,
         receiptNumber: donation.receipt_number,
         accessToken: donation.receipt_access_token,
+        donationId: donation.id,
+        newlyVerified: false,
+        metaDonateEventId: buildDonateEventId(donation.receipt_number),
       };
     }
 
@@ -453,6 +470,9 @@ export function applyVerifiedPayment(params: {
       paymentState: 'SUCCESS' as PaymentState,
       receiptNumber: donation.receipt_number,
       accessToken: donation.receipt_access_token,
+      donationId: donation.id,
+      newlyVerified: true,
+      metaDonateEventId: buildDonateEventId(donation.receipt_number),
     };
   })();
 }
@@ -733,6 +753,7 @@ donationsRouter.post('/create-order', rateLimit('donation_order', 25, 15 * 60 * 
         | undefined;
 
       if (existingByKey && existingByKey.gateway_order_id) {
+        saveDonationTrackingContext(existingByKey.id, req);
         const upiUri =
           existingByKey.upi_uri ||
           buildAmountLockedUpiUri({
@@ -846,6 +867,8 @@ donationsRouter.post('/create-order', rateLimit('donation_order', 25, 15 * 60 * 
 
       return { donationId: createdDonationId };
     })();
+
+    saveDonationTrackingContext(donationId, req);
 
     let gatewayOrderId = initialOrderId;
     let rawOrderResponse: Record<string, unknown> = {};
@@ -1206,12 +1229,14 @@ donationsRouter.post('/cancel', rateLimit('donation_cancel', 40, 15 * 60 * 1000)
     return;
   }
 
-  if (donation.status === 'verified' || donation.payment_state === 'SUCCESS') {
+  if (donation.status === 'verified' && donation.payment_state === 'SUCCESS') {
+    await dispatchMetaDonateForDonation(donation.id);
     res.json({
       status: 'verified',
       paymentState: 'SUCCESS',
       receiptNumber: donation.receipt_number,
       accessToken: donation.receipt_access_token,
+      metaDonateEventId: buildDonateEventId(donation.receipt_number),
     });
     return;
   }
@@ -1247,6 +1272,9 @@ donationsRouter.post('/cancel', rateLimit('donation_cancel', 40, 15 * 60 * 1000)
           qrId: donation.gateway_qr_id || undefined,
         });
         if (verified) {
+          if (verified.status === 'verified' && verified.paymentState === 'SUCCESS') {
+            await dispatchMetaDonateForDonation(verified.donationId);
+          }
           res.json(verified);
           return;
         }
@@ -1307,11 +1335,13 @@ donationsRouter.post('/verify', rateLimit('donation_verify', 40, 15 * 60 * 1000)
     }
 
     if (donation.status === 'verified' && donation.payment_state === 'SUCCESS') {
+      await dispatchMetaDonateForDonation(donation.id);
       res.json({
         status: 'verified',
         paymentState: 'SUCCESS',
         receiptNumber: donation.receipt_number,
         accessToken: donation.receipt_access_token,
+        metaDonateEventId: buildDonateEventId(donation.receipt_number),
       });
       return;
     }
@@ -1472,6 +1502,8 @@ donationsRouter.post('/verify', rateLimit('donation_verify', 40, 15 * 60 * 1000)
       return;
     }
 
+    saveDonationTrackingContext(donation.id, req);
+
     const result = applyVerifiedPayment({
       orderId,
       paymentId,
@@ -1486,6 +1518,10 @@ donationsRouter.post('/verify', rateLimit('donation_verify', 40, 15 * 60 * 1000)
     if (!result) {
       res.status(409).json({ error: 'Payment verification could not be applied due to duplicate or mismatched reference.' });
       return;
+    }
+
+    if (result.status === 'verified' && result.paymentState === 'SUCCESS') {
+      await dispatchMetaDonateForDonation(result.donationId);
     }
 
     res.json(result);
@@ -1584,7 +1620,7 @@ donationsRouter.get('/status/:receiptNumber', async (req, res) => {
           .createHmac('sha256', keySecret)
           .update(`${row.gateway_order_id}|${entity.id}`)
           .digest('hex');
-        applyVerifiedPayment({
+        const verified = applyVerifiedPayment({
           orderId: row.gateway_order_id,
           paymentId: entity.id,
           signature: expectedSig,
@@ -1595,6 +1631,9 @@ donationsRouter.get('/status/:receiptNumber', async (req, res) => {
           expectedCurrency: String(entity.currency || 'INR'),
           qrId: row.gateway_qr_id || undefined,
         });
+        if (verified && verified.status === 'verified' && verified.paymentState === 'SUCCESS') {
+          await dispatchMetaDonateForDonation(verified.donationId);
+        }
         sawCaptured = true;
         break;
       } else if (check.ok && !check.captured) {
@@ -1695,6 +1734,7 @@ donationsRouter.get('/status/:receiptNumber', async (req, res) => {
     utrNumber: row.utr_number || null,
     createdAt: row.created_at,
     verifiedAt: isStrictlyVerified ? row.verified_at : null,
+    metaDonateEventId: isStrictlyVerified ? buildDonateEventId(row.receipt_number) : null,
     receipt: receiptSnapshot,
   });
 });
@@ -1891,111 +1931,179 @@ export async function handleRazorpayWebhook(req: express.Request, res: express.R
       crypto.createHash('sha256').update(rawBody).digest('hex')
   );
 
-  const existingEvent = db
-    .prepare("SELECT id, processed FROM payment_webhook_events WHERE gateway = 'razorpay' AND event_id = ?")
-    .get(eventId) as { id: number; processed: number } | undefined;
+  const webhookLockKey = `webhook:razorpay:${eventId}`;
+  const sharedWebhookClaim = await claimSharedDispatchLock({
+    key: webhookLockKey,
+    eventName: eventType,
+  });
 
-  if (existingEvent && existingEvent.processed === 1) {
+  if (!sharedWebhookClaim.acquired) {
     res.json({ ok: true, idempotent: true });
     return;
   }
 
-  if (!existingEvent) {
-    db.prepare(
+  let localWebhookClaimed = false;
+  try {
+    const claimLocal = db.transaction(() => {
+      db.prepare(
+        `
+        INSERT OR IGNORE INTO payment_webhook_events (gateway, event_id, event_type, payload_json, signature_valid, processed)
+        VALUES ('razorpay', ?, ?, ?, 1, 0)
       `
-      INSERT INTO payment_webhook_events (gateway, event_id, event_type, payload_json, signature_valid, processed)
-      VALUES ('razorpay', ?, ?, ?, 1, 0)
-    `
-    ).run(eventId, eventType, rawBody.toString('utf8'));
-  }
+      ).run(eventId, eventType, rawBody.toString('utf8'));
 
-  const payloadSection = payload.payload as
-    | {
-        payment?: { entity?: RazorpayPaymentEntity };
-        order?: { entity?: { id?: string; amount_paid?: number; currency?: string; status?: string } };
-        qr_code?: { entity?: { id?: string; notes?: Record<string, string> } };
-        refund?: { entity?: { payment_id?: string; id?: string } };
+      const upd = db
+        .prepare(
+          "UPDATE payment_webhook_events SET processed = 2 WHERE gateway = 'razorpay' AND event_id = ? AND processed = 0"
+        )
+        .run(eventId);
+      return upd.changes === 1;
+    })();
+
+    if (!claimLocal) {
+      const existingEvent = db
+        .prepare("SELECT processed FROM payment_webhook_events WHERE gateway = 'razorpay' AND event_id = ?")
+        .get(eventId) as { processed: number } | undefined;
+      if (existingEvent?.processed === 1) {
+        await finalizeSharedDispatchLock({
+          key: webhookLockKey,
+          claimToken: sharedWebhookClaim.claimToken,
+          etag: sharedWebhookClaim.etag,
+          status: 'processed',
+          eventName: eventType,
+        });
       }
-    | undefined;
-
-  const paymentEntity = payloadSection?.payment?.entity;
-  const orderEntity = payloadSection?.order?.entity;
-  const qrEntity = payloadSection?.qr_code?.entity;
-  const qrId = String(qrEntity?.id || '');
-  const orderId = String(paymentEntity?.order_id || orderEntity?.id || qrEntity?.notes?.order_id || '');
-  const paymentId = String(paymentEntity?.id || payloadSection?.refund?.entity?.payment_id || '');
-  const method = String(paymentEntity?.method || (qrId ? 'UPI QR' : 'Online Payment'));
-
-  if (
-    (eventType === 'payment.captured' || eventType === 'order.paid' || eventType === 'qr_code.credited') &&
-    (orderId || qrId) &&
-    paymentId
-  ) {
-    const { keyId, keySecret, configured } = getRazorpayCredentials();
-    let entityToValidate: RazorpayPaymentEntity | undefined = paymentEntity;
-
-    if (configured) {
-      const apiRes = await fetchRazorpayPayment(paymentId, keyId, keySecret);
-      if (apiRes.ok && apiRes.payment) {
-        entityToValidate = apiRes.payment;
-      }
+      res.json({ ok: true, idempotent: true });
+      return;
     }
 
-    if (entityToValidate) {
-      const expectedRow = (
-        qrId
-          ? db
-              .prepare('SELECT amount_paise, currency, gateway_order_id FROM donations WHERE gateway_order_id = ? OR gateway_qr_id = ?')
-              .get(orderId, qrId)
-          : db
-              .prepare('SELECT amount_paise, currency, gateway_order_id FROM donations WHERE gateway_order_id = ?')
-              .get(orderId)
-      ) as { amount_paise: number; currency: string; gateway_order_id: string } | undefined;
+    localWebhookClaimed = true;
 
-      if (expectedRow) {
-        const match = validateGatewayPaymentMatch({
-          entity: entityToValidate,
-          expectedOrderId: entityToValidate.order_id ? expectedRow.gateway_order_id : undefined,
-          expectedAmountPaise: expectedRow.amount_paise,
-          expectedCurrency: expectedRow.currency,
-        });
-        if (match.ok && match.captured) {
-          applyVerifiedPayment({
-            orderId: expectedRow.gateway_order_id,
-            paymentId,
-            signature: sigHeader,
-            method,
-            verifiedVia: `webhook:${eventType}`,
-            rawPayload: payload,
-            expectedAmountPaise: Number(entityToValidate.amount),
-            expectedCurrency: String(entityToValidate.currency || 'INR'),
-            qrId: qrId || undefined,
-          });
+    const payloadSection = payload.payload as
+      | {
+          payment?: { entity?: RazorpayPaymentEntity };
+          order?: { entity?: { id?: string; amount_paid?: number; currency?: string; status?: string } };
+          qr_code?: { entity?: { id?: string; notes?: Record<string, string> } };
+          refund?: { entity?: { payment_id?: string; id?: string } };
+        }
+      | undefined;
+
+    const paymentEntity = payloadSection?.payment?.entity;
+    const orderEntity = payloadSection?.order?.entity;
+    const qrEntity = payloadSection?.qr_code?.entity;
+    const qrId = String(qrEntity?.id || '');
+    const orderId = String(paymentEntity?.order_id || orderEntity?.id || qrEntity?.notes?.order_id || '');
+    const paymentId = String(paymentEntity?.id || payloadSection?.refund?.entity?.payment_id || '');
+    const method = String(paymentEntity?.method || (qrId ? 'UPI QR' : 'Online Payment'));
+
+    let handledCleanly = true;
+
+    if (
+      (eventType === 'payment.captured' || eventType === 'order.paid' || eventType === 'qr_code.credited') &&
+      (orderId || qrId) &&
+      paymentId
+    ) {
+      const { keyId, keySecret, configured } = getRazorpayCredentials();
+      let entityToValidate: RazorpayPaymentEntity | undefined = paymentEntity;
+
+      if (configured) {
+        const apiRes = await fetchRazorpayPayment(paymentId, keyId, keySecret);
+        if (apiRes.ok && apiRes.payment) {
+          entityToValidate = apiRes.payment;
         }
       }
+
+      if (entityToValidate) {
+        const expectedRow = (
+          qrId
+            ? db
+                .prepare('SELECT amount_paise, currency, gateway_order_id FROM donations WHERE gateway_order_id = ? OR gateway_qr_id = ?')
+                .get(orderId, qrId)
+            : db
+                .prepare('SELECT amount_paise, currency, gateway_order_id FROM donations WHERE gateway_order_id = ?')
+                .get(orderId)
+        ) as { amount_paise: number; currency: string; gateway_order_id: string } | undefined;
+
+        if (expectedRow) {
+          const match = validateGatewayPaymentMatch({
+            entity: entityToValidate,
+            expectedOrderId: entityToValidate.order_id ? expectedRow.gateway_order_id : undefined,
+            expectedAmountPaise: expectedRow.amount_paise,
+            expectedCurrency: expectedRow.currency,
+          });
+          if (match.ok && match.captured) {
+            const verified = applyVerifiedPayment({
+              orderId: expectedRow.gateway_order_id,
+              paymentId,
+              signature: sigHeader,
+              method,
+              verifiedVia: `webhook:${eventType}`,
+              rawPayload: payload,
+              expectedAmountPaise: Number(entityToValidate.amount),
+              expectedCurrency: String(entityToValidate.currency || 'INR'),
+              qrId: qrId || undefined,
+            });
+            if (verified && verified.status === 'verified' && verified.paymentState === 'SUCCESS') {
+              await dispatchMetaDonateForDonation(verified.donationId);
+            }
+          }
+        } else {
+          // If this serverless instance has no matching local donation row, do not lock out retries
+          handledCleanly = false;
+        }
+      }
+    } else if (eventType === 'payment.failed' && orderId) {
+      applyTerminalNonSuccessState({
+        orderId,
+        targetState: 'FAILED',
+        paymentId,
+        reason: String(paymentEntity?.error_description || 'Webhook payment failure'),
+        verifiedVia: `webhook:${eventType}`,
+        rawPayload: payload,
+      });
+    } else if ((eventType === 'refund.processed' || eventType === 'payment.refunded') && (orderId || paymentId)) {
+      applyRefundedPayment({
+        orderId,
+        paymentId,
+        reason: `Refund processed via webhook (${eventType})`,
+        verifiedVia: `webhook:${eventType}`,
+        rawPayload: payload,
+      });
     }
-  } else if (eventType === 'payment.failed' && orderId) {
-    applyTerminalNonSuccessState({
-      orderId,
-      targetState: 'FAILED',
-      paymentId,
-      reason: String(paymentEntity?.error_description || 'Webhook payment failure'),
-      verifiedVia: `webhook:${eventType}`,
-      rawPayload: payload,
+
+    db.prepare("UPDATE payment_webhook_events SET processed = ? WHERE gateway = 'razorpay' AND event_id = ?").run(
+      handledCleanly ? 1 : 0,
+      eventId
+    );
+
+    await finalizeSharedDispatchLock({
+      key: webhookLockKey,
+      claimToken: sharedWebhookClaim.claimToken,
+      etag: sharedWebhookClaim.etag,
+      status: handledCleanly ? 'processed' : 'failed',
+      eventName: eventType,
     });
-  } else if ((eventType === 'refund.processed' || eventType === 'payment.refunded') && (orderId || paymentId)) {
-    applyRefundedPayment({
-      orderId,
-      paymentId,
-      reason: `Refund processed via webhook (${eventType})`,
-      verifiedVia: `webhook:${eventType}`,
-      rawPayload: payload,
-    });
+
+    res.json({ ok: true });
+  } catch (err) {
+    if (localWebhookClaimed) {
+      try {
+        db.prepare("UPDATE payment_webhook_events SET processed = 0 WHERE gateway = 'razorpay' AND event_id = ? AND processed = 2").run(
+          eventId
+        );
+      } catch {
+        // ignore
+      }
+    }
+    await finalizeSharedDispatchLock({
+      key: webhookLockKey,
+      claimToken: sharedWebhookClaim.claimToken,
+      etag: sharedWebhookClaim.etag,
+      status: 'failed',
+      eventName: eventType,
+      lastError: err instanceof Error ? err.message.slice(0, 300) : 'Webhook processing error',
+    }).catch(() => undefined);
+    console.error('Razorpay webhook error:', err instanceof Error ? err.message : 'Unknown error');
+    res.status(500).json({ error: 'Webhook processing failed.' });
   }
-
-  db.prepare("UPDATE payment_webhook_events SET processed = 1 WHERE gateway = 'razorpay' AND event_id = ?").run(
-    eventId
-  );
-
-  res.json({ ok: true });
 }

@@ -1,6 +1,8 @@
+import { connectLambda } from '@netlify/blobs';
 import express from 'express';
 import serverless from 'serverless-http';
 import { createApiApp } from '../../server/app.ts';
+import { markNetlifyBlobsContextReady } from '../../server/idempotencyStore.ts';
 
 type ServerlessHandler = ReturnType<typeof serverless>;
 let cachedHandlerPromise: Promise<ServerlessHandler> | null = null;
@@ -50,6 +52,17 @@ export const handler = async (
   context: Parameters<ServerlessHandler>[1]
 ) => {
   try {
+    const maybeBlobsEvent = event as unknown as { blobs?: unknown };
+    if (maybeBlobsEvent && typeof maybeBlobsEvent.blobs === 'string' && maybeBlobsEvent.blobs.length > 0) {
+      try {
+        connectLambda(event as unknown as Parameters<typeof connectLambda>[0]);
+        markNetlifyBlobsContextReady(true);
+      } catch {
+        markNetlifyBlobsContextReady(false);
+      }
+    } else {
+      markNetlifyBlobsContextReady(Boolean(process.env.NETLIFY_BLOBS_CONTEXT));
+    }
     const fn = await getHandler();
     return await fn(event, context);
   } catch (err) {

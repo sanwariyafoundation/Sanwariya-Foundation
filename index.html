@@ -75,8 +75,30 @@
         "description": "Sanwariya Foundation is a charitable organisation committed to education, food and nutrition support, healthcare assistance, women empowerment, community development, and animal welfare across India."
       }
     </script>
+    <!-- Meta Pixel Code -->
+    <script>
+      if (window.location.pathname !== '/admin' && !window.location.pathname.startsWith('/admin/')) {
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq.disablePushState = true;
+        fbq('init', '29529943619990963');
+        fbq('track', 'PageView');
+        window.__sfMetaPixelInitialized = true;
+        window.__sfMetaPixelLastPage = window.location.pathname + window.location.search;
+      }
+    </script>
+    <!-- End Meta Pixel Code -->
   </head>
   <body class="bg-[#F4F8F5] text-[#17241E] antialiased selection:bg-[#145C43]/15 selection:text-[#145C43]">
+    <noscript><img height="1" width="1" style="display:none" alt=""
+    src="https://www.facebook.com/tr?id=29529943619990963&ev=PageView&noscript=1"
+    /></noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

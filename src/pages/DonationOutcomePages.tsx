@@ -6,6 +6,7 @@ import { useRouter } from '../context/RouterContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { formatDateTime, formatInrFromPaise } from '../utils/format';
 import { goToDonate } from '../utils/donateNav';
+import { trackVerifiedDonation } from '../utils/metaPixel';
 
 type PaymentState =
   | 'INITIATED'
@@ -33,6 +34,7 @@ interface DonationStatusResponse {
   gatewayPaymentId: string | null;
   createdAt: string;
   verifiedAt: string | null;
+  metaDonateEventId?: string | null;
   receipt: {
     orgName: string;
     receiptNumber: string;
@@ -178,6 +180,16 @@ export const DonationSuccessPage: React.FC = () => {
   const { record, loading, error, refreshStatus } = useDonationLookup();
   const orgName = data?.settings.org_name || t.orgName;
   const token = queryParams.get('token') || '';
+
+  useEffect(() => {
+    if (!record || !isStrictlyVerified(record) || !record.metaDonateEventId) return;
+    trackVerifiedDonation({
+      eventId: record.metaDonateEventId,
+      valueRupees: record.amountPaise / 100,
+      contentIds: [record.campaignSlug || 'general-charitable-fund'],
+      contentName: record.campaignTitle,
+    });
+  }, [record]);
 
   if (loading && !record) {
     return (

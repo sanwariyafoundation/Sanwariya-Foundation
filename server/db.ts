@@ -384,6 +384,34 @@ function runSchemaAndMigrations(): void {
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS meta_capi_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      donation_id INTEGER NOT NULL REFERENCES donations(id) ON DELETE CASCADE,
+      receipt_number TEXT NOT NULL,
+      event_name TEXT NOT NULL DEFAULT 'Donate',
+      event_id TEXT NOT NULL UNIQUE,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','sent','failed','skipped_unconfigured')),
+      attempts INTEGER NOT NULL DEFAULT 0,
+      http_status INTEGER,
+      fbtrace_id TEXT NOT NULL DEFAULT '',
+      last_error TEXT NOT NULL DEFAULT '',
+      payload_sanitized_json TEXT NOT NULL DEFAULT '{}',
+      locked_until TEXT NOT NULL DEFAULT '',
+      sent_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS donation_tracking_context (
+      donation_id INTEGER PRIMARY KEY REFERENCES donations(id) ON DELETE CASCADE,
+      client_ip TEXT NOT NULL DEFAULT '',
+      user_agent TEXT NOT NULL DEFAULT '',
+      fbp TEXT NOT NULL DEFAULT '',
+      fbc TEXT NOT NULL DEFAULT '',
+      event_source_url TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE INDEX IF NOT EXISTS idx_donations_status ON donations(status);
     CREATE INDEX IF NOT EXISTS idx_donations_campaign ON donations(campaign_id);
     CREATE INDEX IF NOT EXISTS idx_donations_donor ON donations(donor_id);
@@ -392,7 +420,14 @@ function runSchemaAndMigrations(): void {
     CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at);
     CREATE INDEX IF NOT EXISTS idx_docs_category ON official_documents(category);
     CREATE INDEX IF NOT EXISTS idx_docs_status ON official_documents(status);
+    CREATE INDEX IF NOT EXISTS idx_meta_capi_donation ON meta_capi_events(donation_id);
+    CREATE INDEX IF NOT EXISTS idx_meta_capi_status ON meta_capi_events(status);
   `);
+
+  const capiCols = db.prepare('PRAGMA table_info(meta_capi_events)').all() as Array<{ name: string }>;
+  if (!capiCols.some((c) => c.name === 'locked_until')) {
+    db.exec("ALTER TABLE meta_capi_events ADD COLUMN locked_until TEXT NOT NULL DEFAULT ''");
+  }
 
   seedInitialConfiguration();
   seedDocumentationSystem();

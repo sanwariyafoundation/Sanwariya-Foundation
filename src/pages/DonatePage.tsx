@@ -7,6 +7,11 @@ import { getLocalizedCampaign } from '../i18n/campaignCopy';
 import { consumeDonatePrefill } from '../utils/donateNav';
 import { formatInrRupees } from '../utils/format';
 import {
+  getMetaBrowserContext,
+  trackInitiateCheckout,
+  trackViewContent,
+} from '../utils/metaPixel';
+import {
   createPendingFallbackQrSession,
   OFFICIAL_BASE_UPI,
   savePendingQrSession,
@@ -81,10 +86,12 @@ export const DonatePage: React.FC = () => {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const attemptRef = useRef<{ signature: string; key: string }>({
+  const attemptRef = useRef<{ signature: string; key: string; trackedCheckoutKey: string }>({
     signature: '',
     key: createIdempotencyKey(),
+    trackedCheckoutKey: '',
   });
+  const viewedDonateRef = useRef(false);
 
   useEffect(() => {
     if (!initialCampaignParam || campaigns.length === 0) return;
@@ -118,6 +125,22 @@ export const DonatePage: React.FC = () => {
     ? getLocalizedCampaign(selectedCampaign, lang).title
     : t.donatePage.generalFund;
 
+  useEffect(() => {
+    if (viewedDonateRef.current) return;
+    viewedDonateRef.current = true;
+    const matched =
+      initialCampaignParam && campaigns.length > 0
+        ? campaigns.find(
+            (c) => String(c.id) === initialCampaignParam || c.slug === initialCampaignParam
+          )
+        : null;
+    trackViewContent({
+      contentName: matched ? getLocalizedCampaign(matched, lang).title : 'Sanwariya Foundation Donation',
+      contentIds: [matched?.slug || 'general-charitable-fund'],
+      contentType: 'product',
+    });
+  }, [campaigns, initialCampaignParam, lang]);
+
   const handleSelectPreset = (val: number) => {
     setAmountRupees(val);
     setCustomAmount('');
@@ -125,7 +148,12 @@ export const DonatePage: React.FC = () => {
   };
 
   const postCreateOrder = async (
-    payload: { campaignId: number | null; amountRupees: number; idempotencyKey: string },
+    payload: {
+      campaignId: number | null;
+      amountRupees: number;
+      idempotencyKey: string;
+      metaContext: ReturnType<typeof getMetaBrowserContext>;
+    },
     idempotencyKey: string
   ): Promise<{ ok: boolean; status: number; data: CreateOrderResponse }> => {
     const res = await fetch('/api/donations/create-order', {
@@ -167,13 +195,19 @@ export const DonatePage: React.FC = () => {
 
     const attemptSig = `${selectedCampaignId || 'general'}|${amountPaise}`;
     if (attemptRef.current.signature !== attemptSig) {
-      attemptRef.current = { signature: attemptSig, key: createIdempotencyKey() };
+      attemptRef.current = {
+        signature: attemptSig,
+        key: createIdempotencyKey(),
+        trackedCheckoutKey: '',
+      };
     }
     const idempotencyKey = attemptRef.current.key;
+
     const requestPayload = {
       campaignId: selectedCampaignId ? Number(selectedCampaignId) : null,
       amountRupees: effectiveAmount,
       idempotencyKey,
+      metaContext: getMetaBrowserContext(),
     };
 
     setSubmitting(true);
@@ -225,9 +259,18 @@ export const DonatePage: React.FC = () => {
           });
         }
 
+        if (attemptRef.current.trackedCheckoutKey !== idempotencyKey) {
+          attemptRef.current.trackedCheckoutKey = idempotencyKey;
+          trackInitiateCheckout({
+            valueRupees: (orderData.amountPaise || amountPaise) / 100,
+            contentIds: [selectedCampaign?.slug || 'general-charitable-fund'],
+            contentName: orderData.campaignTitle || selectedCampaignLabel,
+          });
+        }
+
         const refParam = encodeURIComponent(orderData.receiptNumber);
         const tokenParam = encodeURIComponent(orderData.accessToken);
-        attemptRef.current = { signature: '', key: createIdempotencyKey() };
+        attemptRef.current = { signature: '', key: createIdempotencyKey(), trackedCheckoutKey: '' };
         navigate(`/donate/pay?ref=${refParam}&token=${tokenParam}`);
         return;
       }
@@ -240,9 +283,17 @@ export const DonatePage: React.FC = () => {
         campaignSlug: selectedCampaign?.slug || null,
       });
       savePendingQrSession(fallbackPendingSession);
+      if (attemptRef.current.trackedCheckoutKey !== idempotencyKey) {
+        attemptRef.current.trackedCheckoutKey = idempotencyKey;
+        trackInitiateCheckout({
+          valueRupees: fallbackPendingSession.amountPaise / 100,
+          contentIds: [selectedCampaign?.slug || 'general-charitable-fund'],
+          contentName: fallbackPendingSession.campaignTitle,
+        });
+      }
       const refParam = encodeURIComponent(fallbackPendingSession.receiptNumber);
       const tokenParam = encodeURIComponent(fallbackPendingSession.accessToken);
-      attemptRef.current = { signature: '', key: createIdempotencyKey() };
+      attemptRef.current = { signature: '', key: createIdempotencyKey(), trackedCheckoutKey: '' };
       navigate(`/donate/pay?ref=${refParam}&token=${tokenParam}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.donatePage.errors.generic);

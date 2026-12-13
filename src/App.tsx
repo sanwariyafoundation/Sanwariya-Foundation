@@ -7,6 +7,7 @@ import { RouterProvider, useRouter } from './context/RouterContext';
 import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
 import { HomePage } from './pages/HomePage';
 import { goToDonate } from './utils/donateNav';
+import { trackPageView } from './utils/metaPixel';
 
 const AdminPage = lazy(() =>
   import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
@@ -102,9 +103,13 @@ function RouteFallback() {
 }
 
 function RouteContent() {
-  const { pathname, navigate } = useRouter();
+  const { pathname, search, navigate } = useRouter();
   const { data } = useSiteData();
   const { lang, t } = useLanguage();
+
+  useEffect(() => {
+    trackPageView(pathname, search);
+  }, [pathname, search]);
 
   // Dynamic SEO <title>, <meta name="description">, and canonical URL per route & language
   useEffect(() => {

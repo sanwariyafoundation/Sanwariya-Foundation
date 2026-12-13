@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Heart } from 'lucide-react';
 import { CampaignCard } from '../components/CampaignCard';
 import { ResilientImage } from '../components/ResilientImage';
@@ -7,10 +7,23 @@ import { useLanguage } from '../context/LanguageContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { goToDonate } from '../utils/donateNav';
+import { trackViewContent } from '../utils/metaPixel';
 
 export const ProgramsListPage: React.FC = () => {
   const { navigate } = useRouter();
   const { lang, t } = useLanguage();
+  const viewedListRef = useRef(false);
+
+  useEffect(() => {
+    if (viewedListRef.current) return;
+    viewedListRef.current = true;
+    trackViewContent({
+      contentName: 'Sanwariya Foundation Programs',
+      contentCategory: 'Programs',
+      contentIds: ['all-programs'],
+      contentType: 'product_group',
+    });
+  }, []);
 
   return (
     <div className="bg-[#F4F8F5] min-h-[75vh]">
@@ -95,6 +108,19 @@ export const ProgramDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   const { lang, t } = useLanguage();
 
   const program = PROGRAMS_CATALOG.find((p) => p.slug === slug);
+  const viewedProgramRef = useRef<string>('');
+
+  useEffect(() => {
+    if (!program || viewedProgramRef.current === program.slug) return;
+    viewedProgramRef.current = program.slug;
+    trackViewContent({
+      contentName: lang === 'hi' ? program.titleHi : program.title,
+      contentCategory: program.categoryMatch,
+      contentIds: [program.slug],
+      contentType: 'product_group',
+    });
+  }, [program, lang]);
+
   if (!program) {
     return (
       <div className="container-site py-20 text-center space-y-4">
