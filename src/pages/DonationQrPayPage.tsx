@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Copy,
   CreditCard,
   Download,
   Lock,
@@ -17,6 +18,7 @@ import { BrandMark } from '../components/BrandMark';
 import { useLanguage } from '../context/LanguageContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteData } from '../context/SiteDataContext';
+import { startQrVisibilityTracker, trackAnalyticsEvent } from '../utils/analyticsClient';
 import { formatInrFromPaise } from '../utils/format';
 import { clearPendingQrSession, loadPendingQrSession } from '../utils/qrSession';
 
@@ -141,6 +143,10 @@ export const DonationQrPayPage: React.FC = () => {
   const [utrSubmitting, setUtrSubmitting] = useState(false);
   const [utrFeedback, setUtrFeedback] = useState<string | null>(null);
   const [utrError, setUtrError] = useState<string | null>(null);
+  const [copiedRef, setCopiedRef] = useState(false);
+  const qrOpenedTrackedRef = React.useRef<string>('');
+  const qrRenderedTrackedRef = React.useRef<string>('');
+  const utrStartedTrackedRef = React.useRef(false);
 
   const orgName = data?.settings.org_name || t.orgName;
   const razorpayKeyId = data?.paymentConfig?.razorpayKeyId || null;
@@ -226,6 +232,37 @@ export const DonationQrPayPage: React.FC = () => {
     void fetchStatus(false, Boolean(initialCached));
   }, [fetchStatus, initialCached]);
 
+  // First-party QR page open + visibility / app-switch timing lifecycle
+  useEffect(() => {
+    if (!record?.receiptNumber) return;
+    const amountInr = Math.round((record.amountPaise / 100) * 100) / 100;
+
+    if (qrOpenedTrackedRef.current !== record.receiptNumber) {
+      qrOpenedTrackedRef.current = record.receiptNumber;
+      trackAnalyticsEvent('qr_page_opened', {
+        donationSessionId: record.receiptNumber,
+        campaignSlug: record.campaignSlug || 'general-charitable-fund',
+        donationAmountInr: amountInr,
+        immediate: true,
+      });
+      if (initialCached) {
+        trackAnalyticsEvent('qr_session_reopened', {
+          donationSessionId: record.receiptNumber,
+          campaignSlug: record.campaignSlug || 'general-charitable-fund',
+          donationAmountInr: amountInr,
+          metadata: { selection_source: 'cached_pending_session' },
+        });
+      }
+    }
+
+    const stopVisibility = startQrVisibilityTracker({
+      donationSessionId: record.receiptNumber,
+      campaignSlug: record.campaignSlug || 'general-charitable-fund',
+      amountInr,
+    });
+    return () => stopVisibility();
+  }, [record?.receiptNumber, record?.amountPaise, record?.campaignSlug, initialCached]);
+
   // Automatic polling while payment is active (PENDING / INITIATED / PROCESSING)
   useEffect(() => {
     if (!record || !ACTIVE_STATES.has(record.paymentState)) return;
@@ -247,13 +284,19 @@ export const DonationQrPayPage: React.FC = () => {
       setRemainingMs(Math.max(0, diff));
       if (diff <= 0 && !triggeredExpiry) {
         triggeredExpiry = true;
+        trackAnalyticsEvent('qr_session_expired', {
+          donationSessionId: record.receiptNumber,
+          campaignSlug: record.campaignSlug || 'general-charitable-fund',
+          donationAmountInr: Math.round((record.amountPaise / 100) * 100) / 100,
+          immediate: true,
+        });
         void fetchStatus(true, true);
       }
     };
     updateTick();
     const timer = window.setInterval(updateTick, 1000);
     return () => window.clearInterval(timer);
-  }, [fetchStatus, record?.expiresAt]);
+  }, [fetchStatus, record?.expiresAt, record?.receiptNumber, record?.campaignSlug, record?.amountPaise]);
 
   const markProcessing = async () => {
     if (!record?.gatewayOrderId || !token) return;
@@ -271,9 +314,16 @@ export const DonationQrPayPage: React.FC = () => {
   const handleSubmitUtr = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!record?.gatewayOrderId || !token || utrSubmitting) return;
+    const amountInr = Math.round((record.amountPaise / 100) * 100) / 100;
     const trimmed = utrInput.trim().toUpperCase();
     if (!/^[A-Z0-9]{10,22}$/.test(trimmed)) {
       setUtrError('Please enter a valid 10 to 22 character UPI Reference / UTR ID.');
+      trackAnalyticsEvent('utr_submission_rejected', {
+        donationSessionId: record.receiptNumber,
+        campaignSlug: record.campaignSlug || 'general-charitable-fund',
+        donationAmountInr: amountInr,
+        metadata: { reason_code: 'client_format_invalid' },
+      });
       return;
     }
 
@@ -297,8 +347,20 @@ export const DonationQrPayPage: React.FC = () => {
         paymentState?: PaymentState;
       };
       if (!res.ok) {
+        trackAnalyticsEvent('utr_submission_rejected', {
+          donationSessionId: record.receiptNumber,
+          campaignSlug: record.campaignSlug || 'general-charitable-fund',
+          donationAmountInr: amountInr,
+          metadata: { reason_code: `http_${res.status}` },
+        });
         throw new Error(json.error || 'Could not record UTR reference.');
       }
+      trackAnalyticsEvent('utr_submitted', {
+        donationSessionId: record.receiptNumber,
+        campaignSlug: record.campaignSlug || 'general-charitable-fund',
+        donationAmountInr: amountInr,
+        immediate: true,
+      });
       setUtrFeedback(
         json.message ||
           'UPI transaction reference saved. Your donation remains under verification until confirmed.'
@@ -503,6 +565,16 @@ export const DonationQrPayPage: React.FC = () => {
                   alt={`UPI QR code for ${displayAmount} donation reference ${record.receiptNumber}`}
                   width={240}
                   height={240}
+                  onLoad={() => {
+                    if (qrRenderedTrackedRef.current !== record.receiptNumber) {
+                      qrRenderedTrackedRef.current = record.receiptNumber;
+                      trackAnalyticsEvent('qr_rendered', {
+                        donationSessionId: record.receiptNumber,
+                        campaignSlug: record.campaignSlug || 'general-charitable-fund',
+                        donationAmountInr: Math.round((record.amountPaise / 100) * 100) / 100,
+                      });
+                    }
+                  }}
                   className="w-full max-w-[220px] sm:max-w-[240px] aspect-square object-contain block"
                 />
               </div>
@@ -512,6 +584,13 @@ export const DonationQrPayPage: React.FC = () => {
                   <a
                     href={record.upiUri}
                     onClick={() => {
+                      trackAnalyticsEvent('qr_copy_clicked', {
+                        donationSessionId: record.receiptNumber,
+                        campaignSlug: record.campaignSlug || 'general-charitable-fund',
+                        donationAmountInr: Math.round((record.amountPaise / 100) * 100) / 100,
+                        metadata: { selection_source: 'open_upi_app_intent' },
+                        useBeacon: true,
+                      });
                       void markProcessing();
                     }}
                     className="btn-primary w-full !min-h-[48px]"
@@ -524,6 +603,13 @@ export const DonationQrPayPage: React.FC = () => {
                 <a
                   href={qrImgSrc}
                   download={`sanwariya-qr-${record.receiptNumber}.png`}
+                  onClick={() => {
+                    trackAnalyticsEvent('qr_download_clicked', {
+                      donationSessionId: record.receiptNumber,
+                      campaignSlug: record.campaignSlug || 'general-charitable-fund',
+                      donationAmountInr: Math.round((record.amountPaise / 100) * 100) / 100,
+                    });
+                  }}
                   className="btn-secondary w-full !min-h-[46px]"
                 >
                   <Download className="w-4 h-4 shrink-0" />
@@ -568,8 +654,27 @@ export const DonationQrPayPage: React.FC = () => {
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
                   <dt className="text-[#485951]">{t.qrPay.paymentRefLabel}</dt>
-                  <dd className="font-mono font-semibold text-[#17241E] text-right break-all">
-                    {record.receiptNumber}
+                  <dd className="flex items-center justify-end gap-2 font-mono font-semibold text-[#17241E] text-right break-all">
+                    <span>{record.receiptNumber}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(record.receiptNumber).catch(() => undefined);
+                        setCopiedRef(true);
+                        trackAnalyticsEvent('qr_copy_clicked', {
+                          donationSessionId: record.receiptNumber,
+                          campaignSlug: record.campaignSlug || 'general-charitable-fund',
+                          donationAmountInr: Math.round((record.amountPaise / 100) * 100) / 100,
+                          metadata: { selection_source: 'copy_payment_ref' },
+                        });
+                        window.setTimeout(() => setCopiedRef(false), 1800);
+                      }}
+                      title="Copy payment reference"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#DCE6DF] bg-[#F4F8F5] text-[11px] font-sans font-medium text-[#145C43] hover:bg-[#EAF3EC] cursor-pointer"
+                    >
+                      {copiedRef ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      <span>{copiedRef ? 'Copied' : 'Copy'}</span>
+                    </button>
                   </dd>
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
@@ -593,7 +698,14 @@ export const DonationQrPayPage: React.FC = () => {
                 <button
                   type="button"
                   disabled={checking || cancelling}
-                  onClick={() => void fetchStatus(true, false)}
+                  onClick={() => {
+                    trackAnalyticsEvent('qr_refresh_clicked', {
+                      donationSessionId: record.receiptNumber,
+                      campaignSlug: record.campaignSlug || 'general-charitable-fund',
+                      donationAmountInr: Math.round((record.amountPaise / 100) * 100) / 100,
+                    });
+                    void fetchStatus(true, false);
+                  }}
                   className="btn-primary flex-1 !min-h-[48px]"
                 >
                   <RefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} />
@@ -627,7 +739,17 @@ export const DonationQrPayPage: React.FC = () => {
               <div className="border border-[#DCE6DF] rounded-xl bg-[#F4F8F5]">
                 <button
                   type="button"
-                  onClick={() => setUtrOpen((prev) => !prev)}
+                  onClick={() =>
+                    setUtrOpen((prev) => {
+                      const next = !prev;
+                      trackAnalyticsEvent(next ? 'qr_instructions_opened' : 'qr_instructions_closed', {
+                        donationSessionId: record.receiptNumber,
+                        campaignSlug: record.campaignSlug || 'general-charitable-fund',
+                        donationAmountInr: Math.round((record.amountPaise / 100) * 100) / 100,
+                      });
+                      return next;
+                    })
+                  }
                   className="w-full px-4 py-3 min-h-[46px] flex items-center justify-between gap-2 text-left text-xs sm:text-sm font-medium text-[#17241E] cursor-pointer"
                 >
                   <span>{t.qrPay.utrToggleTitle}</span>
@@ -654,6 +776,16 @@ export const DonationQrPayPage: React.FC = () => {
                         id="upi-utr-input"
                         type="text"
                         value={utrInput}
+                        onFocus={() => {
+                          if (!utrStartedTrackedRef.current) {
+                            utrStartedTrackedRef.current = true;
+                            trackAnalyticsEvent('utr_submission_started', {
+                              donationSessionId: record.receiptNumber,
+                              campaignSlug: record.campaignSlug || 'general-charitable-fund',
+                              donationAmountInr: Math.round((record.amountPaise / 100) * 100) / 100,
+                            });
+                          }
+                        }}
                         onChange={(e) => {
                           setUtrInput(e.target.value.toUpperCase());
                           setUtrError(null);

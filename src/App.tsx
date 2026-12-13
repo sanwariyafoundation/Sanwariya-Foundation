@@ -7,7 +7,12 @@ import { RouterProvider, useRouter } from './context/RouterContext';
 import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
 import { HomePage } from './pages/HomePage';
 import { goToDonate } from './utils/donateNav';
-import { trackPageView } from './utils/metaPixel';
+import {
+  ensureAnalyticsSession,
+  flushAnalyticsEvents,
+  trackAnalyticsEvent,
+} from './utils/analyticsClient';
+import { isExcludedAdminRoute, trackPageView } from './utils/metaPixel';
 
 const AdminPage = lazy(() =>
   import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
@@ -107,9 +112,43 @@ function RouteContent() {
   const { data } = useSiteData();
   const { lang, t } = useLanguage();
 
+  const firstPageTrackedRef = React.useRef(false);
+
   useEffect(() => {
     trackPageView(pathname, search);
+    if (isExcludedAdminRoute(pathname)) return;
+    void ensureAnalyticsSession().then(() => {
+      const eventName = firstPageTrackedRef.current ? 'route_change' : 'page_view';
+      firstPageTrackedRef.current = true;
+      trackAnalyticsEvent(eventName, { pagePath: pathname });
+    });
   }, [pathname, search]);
+
+  useEffect(() => {
+    const onPageHide = (e: PageTransitionEvent) => {
+      if (isExcludedAdminRoute(window.location?.pathname || '')) return;
+      trackAnalyticsEvent('page_exit', {
+        pagePath: window.location?.pathname || '/',
+        metadata: { is_bfcache: Boolean(e.persisted) },
+        useBeacon: true,
+      });
+      void flushAnalyticsEvents(true);
+    };
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted && !isExcludedAdminRoute(window.location?.pathname || '')) {
+        trackAnalyticsEvent('page_return', {
+          pagePath: window.location?.pathname || '/',
+          metadata: { is_bfcache: true },
+        });
+      }
+    };
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pageshow', onPageShow);
+    };
+  }, []);
 
   // Dynamic SEO <title>, <meta name="description">, and canonical URL per route & language
   useEffect(() => {

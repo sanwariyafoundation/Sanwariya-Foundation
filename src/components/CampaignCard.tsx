@@ -5,6 +5,7 @@ import { useRouter } from '../context/RouterContext';
 import { getLocalizedCampaign } from '../i18n/campaignCopy';
 import type { Campaign } from '../types';
 import { formatInrFromPaise } from '../utils/format';
+import { trackAnalyticsEvent } from '../utils/analyticsClient';
 import { goToDonate } from '../utils/donateNav';
 import { ResilientImage } from './ResilientImage';
 
@@ -24,6 +25,11 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({ campaign }) => {
         href={`/campaigns/${campaign.slug}`}
         onClick={(e) => {
           e.preventDefault();
+          trackAnalyticsEvent('campaign_card_click', {
+            campaignId: campaign.id,
+            campaignSlug: campaign.slug,
+            metadata: { selection_source: 'card_image' },
+          });
           navigate(`/campaigns/${campaign.slug}`);
         }}
         className="block aspect-[16/10] w-full bg-[#EAF3EC] overflow-hidden shrink-0"
@@ -51,6 +57,11 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({ campaign }) => {
             href={`/campaigns/${campaign.slug}`}
             onClick={(e) => {
               e.preventDefault();
+              trackAnalyticsEvent('campaign_card_click', {
+                campaignId: campaign.id,
+                campaignSlug: campaign.slug,
+                metadata: { selection_source: 'card_title' },
+              });
               navigate(`/campaigns/${campaign.slug}`);
             }}
             className="hover:text-[#145C43] transition-colors"
@@ -108,6 +119,11 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({ campaign }) => {
               href="/donate"
               onClick={(e) => {
                 e.preventDefault();
+                trackAnalyticsEvent('campaign_donate_click', {
+                  campaignId: campaign.id,
+                  campaignSlug: campaign.slug,
+                  metadata: { selection_source: 'campaign_card_cta' },
+                });
                 goToDonate(navigate, { campaignId: campaign.id });
               }}
               className="btn-primary flex-1 min-w-[140px] !min-h-[44px] !py-2 !px-3.5"
@@ -119,6 +135,11 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({ campaign }) => {
               href={`/campaigns/${campaign.slug}`}
               onClick={(e) => {
                 e.preventDefault();
+                trackAnalyticsEvent('campaign_card_click', {
+                  campaignId: campaign.id,
+                  campaignSlug: campaign.slug,
+                  metadata: { selection_source: 'view_details' },
+                });
                 navigate(`/campaigns/${campaign.slug}`);
               }}
               className="inline-flex items-center justify-center gap-1 min-h-[44px] text-xs sm:text-sm font-semibold text-[#17241E] hover:text-[#145C43] px-2 rounded-lg whitespace-nowrap shrink-0 transition-colors"

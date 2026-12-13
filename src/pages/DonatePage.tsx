@@ -12,6 +12,11 @@ import {
   trackViewContent,
 } from '../utils/metaPixel';
 import {
+  ensureAnalyticsSession,
+  getAnalyticsSessionContext,
+  trackAnalyticsEvent,
+} from '../utils/analyticsClient';
+import {
   createPendingFallbackQrSession,
   OFFICIAL_BASE_UPI,
   savePendingQrSession,
@@ -92,6 +97,12 @@ export const DonatePage: React.FC = () => {
     trackedCheckoutKey: '',
   });
   const viewedDonateRef = useRef(false);
+  const formStartedRef = useRef(false);
+  const lastTrackedAmountRef = useRef<number>(
+    Number.isFinite(initialAmountParam) && initialAmountParam >= MIN_DONATION_RUPEES
+      ? initialAmountParam
+      : 501
+  );
 
   useEffect(() => {
     if (!initialCampaignParam || campaigns.length === 0) return;
@@ -134,6 +145,11 @@ export const DonatePage: React.FC = () => {
             (c) => String(c.id) === initialCampaignParam || c.slug === initialCampaignParam
           )
         : null;
+    trackAnalyticsEvent('donate_page_view', {
+      campaignId: matched?.id ?? null,
+      campaignSlug: matched?.slug || 'general-charitable-fund',
+      donationAmountInr: effectiveAmount > 0 ? effectiveAmount : null,
+    });
     trackViewContent({
       contentName: matched ? getLocalizedCampaign(matched, lang).title : 'Sanwariya Foundation Donation',
       contentIds: [matched?.slug || 'general-charitable-fund'],
@@ -141,7 +157,35 @@ export const DonatePage: React.FC = () => {
     });
   }, [campaigns, initialCampaignParam, lang]);
 
+  const markFormStarted = () => {
+    if (!formStartedRef.current) {
+      formStartedRef.current = true;
+      trackAnalyticsEvent('donation_form_started', {
+        campaignId: selectedCampaign?.id ?? null,
+        campaignSlug: selectedCampaign?.slug || 'general-charitable-fund',
+        donationAmountInr: effectiveAmount > 0 ? effectiveAmount : null,
+      });
+    }
+  };
+
   const handleSelectPreset = (val: number) => {
+    markFormStarted();
+    const prev = lastTrackedAmountRef.current;
+    if (prev !== val) {
+      trackAnalyticsEvent('donation_amount_changed', {
+        campaignId: selectedCampaign?.id ?? null,
+        campaignSlug: selectedCampaign?.slug || 'general-charitable-fund',
+        donationAmountInr: val,
+        metadata: { previous_amount_inr: prev, preset_vs_custom: 'preset' },
+      });
+    }
+    lastTrackedAmountRef.current = val;
+    trackAnalyticsEvent('donation_amount_selected', {
+      campaignId: selectedCampaign?.id ?? null,
+      campaignSlug: selectedCampaign?.slug || 'general-charitable-fund',
+      donationAmountInr: val,
+      metadata: { preset_vs_custom: 'preset' },
+    });
     setAmountRupees(val);
     setCustomAmount('');
     setError(null);
@@ -153,6 +197,7 @@ export const DonatePage: React.FC = () => {
       amountRupees: number;
       idempotencyKey: string;
       metaContext: ReturnType<typeof getMetaBrowserContext>;
+      analyticsContext?: ReturnType<typeof getAnalyticsSessionContext>;
     },
     idempotencyKey: string
   ): Promise<{ ok: boolean; status: number; data: CreateOrderResponse }> => {
@@ -193,6 +238,31 @@ export const DonatePage: React.FC = () => {
       return;
     }
 
+    markFormStarted();
+    const isCustom = customAmount.trim() !== '';
+    if (isCustom) {
+      trackAnalyticsEvent('custom_amount_entered', {
+        campaignId: selectedCampaign?.id ?? null,
+        campaignSlug: selectedCampaign?.slug || 'general-charitable-fund',
+        donationAmountInr: effectiveAmount,
+        metadata: { preset_vs_custom: 'custom' },
+      });
+    }
+    trackAnalyticsEvent('donation_form_completed', {
+      campaignId: selectedCampaign?.id ?? null,
+      campaignSlug: selectedCampaign?.slug || 'general-charitable-fund',
+      donationAmountInr: effectiveAmount,
+      metadata: { preset_vs_custom: isCustom ? 'custom' : 'preset' },
+    });
+    trackAnalyticsEvent('donation_submit_clicked', {
+      campaignId: selectedCampaign?.id ?? null,
+      campaignSlug: selectedCampaign?.slug || 'general-charitable-fund',
+      donationAmountInr: effectiveAmount,
+      metadata: { preset_vs_custom: isCustom ? 'custom' : 'preset' },
+    });
+
+    await ensureAnalyticsSession().catch(() => null);
+
     const attemptSig = `${selectedCampaignId || 'general'}|${amountPaise}`;
     if (attemptRef.current.signature !== attemptSig) {
       attemptRef.current = {
@@ -208,6 +278,7 @@ export const DonatePage: React.FC = () => {
       amountRupees: effectiveAmount,
       idempotencyKey,
       metaContext: getMetaBrowserContext(),
+      analyticsContext: getAnalyticsSessionContext(),
     };
 
     setSubmitting(true);
@@ -227,6 +298,12 @@ export const DonatePage: React.FC = () => {
       if (attempt && !attempt.ok && attempt.status >= 400 && attempt.status < 500) {
         const validationMsg =
           attempt.data.error || attempt.data.message || t.donatePage.errors.generic;
+        trackAnalyticsEvent('donation_session_creation_failed', {
+          campaignId: selectedCampaign?.id ?? null,
+          campaignSlug: selectedCampaign?.slug || 'general-charitable-fund',
+          donationAmountInr: effectiveAmount,
+          metadata: { reason_code: `http_${attempt.status}` },
+        });
         setError(validationMsg);
         return;
       }
@@ -267,6 +344,21 @@ export const DonatePage: React.FC = () => {
             contentName: orderData.campaignTitle || selectedCampaignLabel,
           });
         }
+
+        trackAnalyticsEvent('donation_session_created', {
+          donationSessionId: orderData.receiptNumber,
+          campaignId: selectedCampaign?.id ?? null,
+          campaignSlug: selectedCampaign?.slug || 'general-charitable-fund',
+          donationAmountInr: (orderData.amountPaise || amountPaise) / 100,
+          immediate: true,
+        });
+        trackAnalyticsEvent('qr_session_created', {
+          donationSessionId: orderData.receiptNumber,
+          campaignId: selectedCampaign?.id ?? null,
+          campaignSlug: selectedCampaign?.slug || 'general-charitable-fund',
+          donationAmountInr: (orderData.amountPaise || amountPaise) / 100,
+          immediate: true,
+        });
 
         const refParam = encodeURIComponent(orderData.receiptNumber);
         const tokenParam = encodeURIComponent(orderData.accessToken);
@@ -367,7 +459,9 @@ export const DonatePage: React.FC = () => {
                 max={10000000}
                 step="1"
                 value={customAmount}
+                onFocus={() => markFormStarted()}
                 onChange={(e) => {
+                  markFormStarted();
                   setCustomAmount(e.target.value);
                   setError(null);
                 }}

@@ -4,6 +4,7 @@ import { useRouter } from '../context/RouterContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { isSafeMediaUrl } from '../utils/format';
 import { BrandMark } from './BrandMark';
+import { trackAnalyticsEvent } from '../utils/analyticsClient';
 import { setDonatePrefill } from '../utils/donateNav';
 
 export const Footer: React.FC = () => {
@@ -93,6 +94,11 @@ export const Footer: React.FC = () => {
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackAnalyticsEvent('external_link_click', {
+                        metadata: { link_type: 'social', link_domain: network },
+                      })
+                    }
                     className="text-xs font-medium capitalize text-[#F0C869] hover:text-white underline underline-offset-4 py-1"
                   >
                     {network}

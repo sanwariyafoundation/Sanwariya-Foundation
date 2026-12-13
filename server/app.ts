@@ -5,6 +5,7 @@ import { db, initializeDatabase } from './db.ts';
 import { UPLOADS_DIR } from './paths.ts';
 import { getPublicSettings, queryCampaigns } from './queries.ts';
 import { adminRouter } from './routes/admin.ts';
+import { analyticsRouter } from './routes/analytics.ts';
 import { donationsRouter, handleRazorpayWebhook } from './routes/donations.ts';
 import { publicRouter } from './routes/public.ts';
 
@@ -70,6 +71,7 @@ export async function createApiApp(): Promise<express.Express> {
 
   // Core API Routers
   app.use('/api/public', publicRouter);
+  app.use('/api/analytics', analyticsRouter);
   app.use('/api/donations', donationsRouter);
   app.use('/api/admin', adminRouter);
 

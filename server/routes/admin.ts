@@ -19,6 +19,8 @@ import {
   slugify,
   verifyPassword,
 } from '../security.ts';
+import { markBehaviourVerified } from '../analyticsService.ts';
+import { registerIntelligenceAdminRoutes } from './adminAnalytics.ts';
 import { registerDocsAdminRoutes } from './docsAdmin.ts';
 
 export const adminRouter = express.Router();
@@ -703,6 +705,7 @@ adminRouter.post('/donations/:id/reconcile', requireAdmin, requirePermission('*'
     return;
   }
 
+  markBehaviourVerified(donation.receipt_number);
   const capiResult = await dispatchMetaDonateForDonation(donationId);
 
   logAudit({
@@ -1601,3 +1604,4 @@ adminRouter.delete('/impact-stories/:id', requireAdmin, requirePermission('conte
 });
 
 registerDocsAdminRoutes(adminRouter, requireAdmin, requirePermission);
+registerIntelligenceAdminRoutes(adminRouter, requireAdmin, requirePermission);

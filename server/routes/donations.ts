@@ -10,6 +10,12 @@ import {
   saveDonationTrackingContext,
 } from '../metaCapi.ts';
 import { generateDonationReceiptPdfBuffer } from '../pdfGenerator.ts';
+import {
+  linkDonationCreatedToBehaviour,
+  markBehaviourTerminalState,
+  markBehaviourUtrSubmitted,
+  markBehaviourVerified,
+} from '../analyticsService.ts';
 import { getAllSettingsMap, getPublicSettings } from '../queries.ts';
 import { isValidEmail, isValidPhone, rateLimit, safeCompareHex } from '../security.ts';
 
@@ -465,6 +471,8 @@ export function applyVerifiedPayment(params: {
       metadata: { orderId: donation.gateway_order_id || params.orderId, method: params.method },
     });
 
+    markBehaviourVerified(donation.receipt_number);
+
     return {
       status: 'verified',
       paymentState: 'SUCCESS' as PaymentState,
@@ -557,6 +565,8 @@ export function applyTerminalNonSuccessState(params: {
       gatewayRef: params.paymentId || params.orderId,
     });
 
+    markBehaviourTerminalState(donation.receipt_number, params.targetState);
+
     return {
       status: 'failed',
       paymentState: params.targetState as PaymentState,
@@ -603,6 +613,7 @@ function applyRefundedPayment(params: {
       gatewayRef: params.paymentId || params.orderId,
       metadata: params.rawPayload,
     });
+    markBehaviourTerminalState(donation.receipt_number, 'REFUNDED');
   })();
 }
 
@@ -754,6 +765,13 @@ donationsRouter.post('/create-order', rateLimit('donation_order', 25, 15 * 60 * 
 
       if (existingByKey && existingByKey.gateway_order_id) {
         saveDonationTrackingContext(existingByKey.id, req);
+        linkDonationCreatedToBehaviour({
+          donationId: existingByKey.id,
+          receiptNumber: existingByKey.receipt_number,
+          campaignId,
+          amountPaise: existingByKey.amount_paise,
+          analyticsContext: req.body?.analyticsContext,
+        });
         const upiUri =
           existingByKey.upi_uri ||
           buildAmountLockedUpiUri({
@@ -869,6 +887,13 @@ donationsRouter.post('/create-order', rateLimit('donation_order', 25, 15 * 60 * 
     })();
 
     saveDonationTrackingContext(donationId, req);
+    linkDonationCreatedToBehaviour({
+      donationId,
+      receiptNumber,
+      campaignId,
+      amountPaise,
+      analyticsContext: req.body?.analyticsContext,
+    });
 
     let gatewayOrderId = initialOrderId;
     let rawOrderResponse: Record<string, unknown> = {};
@@ -1201,6 +1226,8 @@ donationsRouter.post('/submit-utr', rateLimit('donation_utr', 25, 15 * 60 * 1000
       gatewayRef: utrRaw,
     });
   })();
+
+  markBehaviourUtrSubmitted(donation.receipt_number);
 
   res.json({
     status: 'pending',

@@ -412,6 +412,159 @@ function runSchemaAndMigrations(): void {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS analytics_visitors (
+      visitor_id TEXT PRIMARY KEY,
+      first_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
+      last_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
+      visit_count INTEGER NOT NULL DEFAULT 1,
+      first_utm_source TEXT NOT NULL DEFAULT '',
+      first_utm_medium TEXT NOT NULL DEFAULT '',
+      first_utm_campaign TEXT NOT NULL DEFAULT '',
+      first_utm_content TEXT NOT NULL DEFAULT '',
+      first_utm_term TEXT NOT NULL DEFAULT '',
+      first_fbclid TEXT NOT NULL DEFAULT '',
+      first_referrer_category TEXT NOT NULL DEFAULT 'direct',
+      first_landing_path TEXT NOT NULL DEFAULT '/',
+      device_category TEXT NOT NULL DEFAULT 'unknown'
+    );
+
+    CREATE TABLE IF NOT EXISTS analytics_sessions (
+      session_id TEXT PRIMARY KEY,
+      visitor_id TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      last_activity_at TEXT NOT NULL DEFAULT (datetime('now')),
+      expires_at TEXT NOT NULL,
+      is_returning INTEGER NOT NULL DEFAULT 0,
+      session_number INTEGER NOT NULL DEFAULT 1,
+      landing_path TEXT NOT NULL DEFAULT '/',
+      exit_path TEXT NOT NULL DEFAULT '/',
+      referrer_category TEXT NOT NULL DEFAULT 'direct',
+      utm_source TEXT NOT NULL DEFAULT '',
+      utm_medium TEXT NOT NULL DEFAULT '',
+      utm_campaign TEXT NOT NULL DEFAULT '',
+      utm_content TEXT NOT NULL DEFAULT '',
+      utm_term TEXT NOT NULL DEFAULT '',
+      fbclid TEXT NOT NULL DEFAULT '',
+      fbp TEXT NOT NULL DEFAULT '',
+      fbc TEXT NOT NULL DEFAULT '',
+      consent_state TEXT NOT NULL DEFAULT 'essential_only',
+      page_views_count INTEGER NOT NULL DEFAULT 0,
+      device_category TEXT NOT NULL DEFAULT 'unknown',
+      ended_best_effort INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS analytics_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      event_id TEXT NOT NULL UNIQUE,
+      event_name TEXT NOT NULL,
+      visitor_id TEXT NOT NULL,
+      session_id TEXT NOT NULL,
+      donation_session_id TEXT NOT NULL DEFAULT '',
+      event_timestamp TEXT NOT NULL,
+      server_received_at TEXT NOT NULL DEFAULT (datetime('now')),
+      page_path TEXT NOT NULL DEFAULT '/',
+      referrer_category TEXT NOT NULL DEFAULT 'direct',
+      campaign_id INTEGER,
+      campaign_slug TEXT NOT NULL DEFAULT '',
+      donation_amount_inr REAL,
+      currency TEXT NOT NULL DEFAULT 'INR',
+      consent_state TEXT NOT NULL DEFAULT 'essential_only',
+      event_schema_version INTEGER NOT NULL DEFAULT 1,
+      metadata_json TEXT NOT NULL DEFAULT '{}'
+    );
+
+    CREATE TABLE IF NOT EXISTS donation_behaviour_sessions (
+      donation_session_id TEXT PRIMARY KEY,
+      donation_id INTEGER REFERENCES donations(id) ON DELETE SET NULL,
+      visitor_id TEXT NOT NULL DEFAULT '',
+      session_id TEXT NOT NULL DEFAULT '',
+      campaign_id INTEGER,
+      campaign_slug TEXT NOT NULL DEFAULT '',
+      amount_paise INTEGER NOT NULL DEFAULT 0,
+      behavioural_state TEXT NOT NULL DEFAULT 'CREATED',
+      high_engagement_flag INTEGER NOT NULL DEFAULT 0,
+      attribution_source TEXT NOT NULL DEFAULT 'direct',
+      utm_campaign TEXT NOT NULL DEFAULT '',
+      first_qr_display_at TEXT NOT NULL DEFAULT '',
+      last_activity_at TEXT NOT NULL DEFAULT (datetime('now')),
+      qr_open_count INTEGER NOT NULL DEFAULT 0,
+      qr_return_count INTEGER NOT NULL DEFAULT 0,
+      qr_refresh_count INTEGER NOT NULL DEFAULT 0,
+      qr_copy_count INTEGER NOT NULL DEFAULT 0,
+      qr_download_count INTEGER NOT NULL DEFAULT 0,
+      instructions_open_count INTEGER NOT NULL DEFAULT 0,
+      visibility_change_count INTEGER NOT NULL DEFAULT 0,
+      visible_intervals_count INTEGER NOT NULL DEFAULT 0,
+      foreground_qr_ms INTEGER NOT NULL DEFAULT 0,
+      hidden_qr_ms INTEGER NOT NULL DEFAULT 0,
+      first_return_after_ms INTEGER,
+      utr_submitted_at TEXT NOT NULL DEFAULT '',
+      time_to_utr_ms INTEGER,
+      time_utr_to_verified_ms INTEGER,
+      best_effort_exit INTEGER NOT NULL DEFAULT 0,
+      device_category TEXT NOT NULL DEFAULT 'unknown',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS donation_behaviour_predictions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      donation_session_id TEXT NOT NULL UNIQUE,
+      model_version TEXT NOT NULL,
+      readiness_status TEXT NOT NULL DEFAULT 'INSUFFICIENT_DATA',
+      estimated_probability REAL,
+      likelihood_band TEXT NOT NULL DEFAULT 'INSUFFICIENT_DATA',
+      evidence_quality TEXT NOT NULL DEFAULT 'insufficient',
+      top_factors_json TEXT NOT NULL DEFAULT '[]',
+      predicted_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS analytics_daily_aggregates (
+      day TEXT NOT NULL,
+      metric_key TEXT NOT NULL,
+      dimension_key TEXT NOT NULL DEFAULT 'all',
+      value_num REAL NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (day, metric_key, dimension_key)
+    );
+
+    CREATE TABLE IF NOT EXISTS meta_campaign_reporting (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      source_type TEXT NOT NULL DEFAULT 'manual_import' CHECK(source_type IN ('meta_api','manual_import')),
+      date_start TEXT NOT NULL,
+      date_stop TEXT NOT NULL,
+      account_id TEXT NOT NULL DEFAULT '',
+      campaign_id TEXT NOT NULL DEFAULT '',
+      campaign_name TEXT NOT NULL DEFAULT '',
+      adset_id TEXT NOT NULL DEFAULT '',
+      adset_name TEXT NOT NULL DEFAULT '',
+      ad_id TEXT NOT NULL DEFAULT '',
+      ad_name TEXT NOT NULL DEFAULT '',
+      impressions INTEGER NOT NULL DEFAULT 0,
+      reach INTEGER NOT NULL DEFAULT 0,
+      clicks INTEGER NOT NULL DEFAULT 0,
+      link_clicks INTEGER NOT NULL DEFAULT 0,
+      spend REAL NOT NULL DEFAULT 0,
+      currency TEXT NOT NULL DEFAULT 'INR',
+      ctr REAL NOT NULL DEFAULT 0,
+      cpc REAL NOT NULL DEFAULT 0,
+      cpm REAL NOT NULL DEFAULT 0,
+      meta_reported_donations INTEGER NOT NULL DEFAULT 0,
+      meta_reported_value REAL NOT NULL DEFAULT 0,
+      attribution_setting TEXT NOT NULL DEFAULT '',
+      synced_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS meta_reporting_syncs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      source_type TEXT NOT NULL DEFAULT 'meta_api',
+      status TEXT NOT NULL DEFAULT 'ok',
+      records_count INTEGER NOT NULL DEFAULT 0,
+      error_message TEXT NOT NULL DEFAULT '',
+      started_at TEXT NOT NULL DEFAULT (datetime('now')),
+      finished_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE INDEX IF NOT EXISTS idx_donations_status ON donations(status);
     CREATE INDEX IF NOT EXISTS idx_donations_campaign ON donations(campaign_id);
     CREATE INDEX IF NOT EXISTS idx_donations_donor ON donations(donor_id);
@@ -422,6 +575,15 @@ function runSchemaAndMigrations(): void {
     CREATE INDEX IF NOT EXISTS idx_docs_status ON official_documents(status);
     CREATE INDEX IF NOT EXISTS idx_meta_capi_donation ON meta_capi_events(donation_id);
     CREATE INDEX IF NOT EXISTS idx_meta_capi_status ON meta_capi_events(status);
+    CREATE INDEX IF NOT EXISTS idx_analytics_sessions_visitor ON analytics_sessions(visitor_id);
+    CREATE INDEX IF NOT EXISTS idx_analytics_sessions_utm ON analytics_sessions(utm_campaign, created_at);
+    CREATE INDEX IF NOT EXISTS idx_analytics_events_session ON analytics_events(session_id, event_timestamp);
+    CREATE INDEX IF NOT EXISTS idx_analytics_events_don_ses ON analytics_events(donation_session_id, event_timestamp);
+    CREATE INDEX IF NOT EXISTS idx_analytics_events_name_ts ON analytics_events(event_name, event_timestamp);
+    CREATE INDEX IF NOT EXISTS idx_don_beh_ses_session ON donation_behaviour_sessions(session_id);
+    CREATE INDEX IF NOT EXISTS idx_don_beh_ses_state ON donation_behaviour_sessions(behavioural_state, updated_at);
+    CREATE INDEX IF NOT EXISTS idx_don_beh_ses_donation ON donation_behaviour_sessions(donation_id);
+    CREATE INDEX IF NOT EXISTS idx_meta_rep_dates ON meta_campaign_reporting(date_start, date_stop, campaign_name);
   `);
 
   const capiCols = db.prepare('PRAGMA table_info(meta_capi_events)').all() as Array<{ name: string }>;

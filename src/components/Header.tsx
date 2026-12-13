@@ -13,6 +13,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { BrandMark } from './BrandMark';
+import { trackAnalyticsEvent } from '../utils/analyticsClient';
 import { setDonatePrefill } from '../utils/donateNav';
 
 export const Header: React.FC = () => {
@@ -166,7 +167,15 @@ export const Header: React.FC = () => {
                   aria-expanded={workMenuOpen}
                   aria-haspopup="true"
                   aria-label={t.nav.programs}
-                  onClick={() => setWorkMenuOpen((prev) => !prev)}
+                  onClick={() =>
+                    setWorkMenuOpen((prev) => {
+                      const next = !prev;
+                      trackAnalyticsEvent(next ? 'navigation_open' : 'navigation_close', {
+                        metadata: { menu_surface: 'desktop_programs_dropdown' },
+                      });
+                      return next;
+                    })
+                  }
                   className="p-1 rounded-md text-[#485951] hover:text-[#145C43] focus-visible:outline-2 focus-visible:outline-[#145C43] cursor-pointer"
                 >
                   <ChevronDown
@@ -270,7 +279,15 @@ export const Header: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
+              onClick={() =>
+                setMobileOpen((prev) => {
+                  const next = !prev;
+                  trackAnalyticsEvent(next ? 'navigation_open' : 'navigation_close', {
+                    metadata: { menu_surface: 'mobile_drawer' },
+                  });
+                  return next;
+                })
+              }
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? t.nav.close : t.nav.menu}
               className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-[#DCE6DF] bg-white text-[#145C43] hover:bg-[#EAF3EC] active:scale-[0.97] transition-all focus-visible:outline-2 focus-visible:outline-[#145C43] cursor-pointer"

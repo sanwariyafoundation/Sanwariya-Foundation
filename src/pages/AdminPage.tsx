@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Activity,
   BarChart3,
   FileCheck2,
   FileText,
@@ -25,6 +26,7 @@ import {
   AdminTestimonialsView,
 } from '../components/admin/AdminContentPanels';
 import { AdminDocumentationPanel } from '../components/admin/AdminDocumentationPanel';
+import { AdminIntelligencePanel } from '../components/admin/AdminIntelligencePanel';
 import {
   AdminCampaignsView,
   AdminDashboardView,
@@ -46,6 +48,7 @@ type AdminTab =
   | 'messages'
   | 'newsletter'
   | 'reports'
+  | 'intelligence'
   | 'content'
   | 'documentation'
   | 'settings'
@@ -258,6 +261,7 @@ export const AdminPage: React.FC = () => {
     { id: 'donors', label: 'Donors', icon: <Users className="w-4 h-4" /> },
     { id: 'campaigns', label: 'Campaigns', icon: <FolderKanban className="w-4 h-4" /> },
     { id: 'reports', label: 'Financial Reports', icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'intelligence', label: 'Donor Intelligence & Meta', icon: <Activity className="w-4 h-4" /> },
     { id: 'content', label: 'Website Content & FAQs', icon: <FileText className="w-4 h-4" /> },
     { id: 'documentation', label: 'Documents & Legal', icon: <FileCheck2 className="w-4 h-4" /> },
     { id: 'gallery', label: 'Gallery', icon: <ImageIcon className="w-4 h-4" /> },
@@ -342,6 +346,9 @@ export const AdminPage: React.FC = () => {
           <AdminCampaignsView token={token} onContentChanged={() => void refreshSite()} />
         )}
         {activeTab === 'reports' && <AdminReportsView token={token} />}
+        {activeTab === 'intelligence' && (
+          <AdminIntelligencePanel token={token} isSuperAdmin={isSuperAdmin} />
+        )}
         {activeTab === 'content' && (
           <AdminContentAndImpactView token={token} onChanged={() => void refreshSite()} />
         )}

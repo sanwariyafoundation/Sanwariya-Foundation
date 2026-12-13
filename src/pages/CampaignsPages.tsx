@@ -17,6 +17,7 @@ import { useSiteData } from '../context/SiteDataContext';
 import { getLocalizedCampaign } from '../i18n/campaignCopy';
 import type { Campaign, RecentDonationPublic } from '../types';
 import { formatDateShort, formatInrFromPaise } from '../utils/format';
+import { trackAnalyticsEvent, trackCampaignVisitStatus } from '../utils/analyticsClient';
 import { goToDonate } from '../utils/donateNav';
 import { trackViewContent } from '../utils/metaPixel';
 
@@ -30,6 +31,7 @@ export const CampaignsListPage: React.FC = () => {
   useEffect(() => {
     if (viewedListRef.current) return;
     viewedListRef.current = true;
+    trackAnalyticsEvent('campaign_list_view');
     trackViewContent({
       contentName: 'Sanwariya Foundation Campaigns',
       contentCategory: 'Campaigns',
@@ -181,6 +183,17 @@ export const CampaignDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
     document.title = `${localized.title} – ${t.orgName}`;
     if (viewedSlugRef.current !== campaign.slug) {
       viewedSlugRef.current = campaign.slug;
+      const { isReturnVisit } = trackCampaignVisitStatus(campaign.slug);
+      trackAnalyticsEvent(isReturnVisit ? 'campaign_return_visit' : 'campaign_detail_view', {
+        campaignId: campaign.id,
+        campaignSlug: campaign.slug,
+      });
+      if (isReturnVisit) {
+        trackAnalyticsEvent('campaign_detail_view', {
+          campaignId: campaign.id,
+          campaignSlug: campaign.slug,
+        });
+      }
       trackViewContent({
         contentName: localized.title,
         contentCategory: localized.categoryName,
@@ -221,6 +234,11 @@ export const CampaignDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
+      trackAnalyticsEvent('campaign_share_click', {
+        campaignId: campaign.id,
+        campaignSlug: campaign.slug,
+        metadata: { share_channel: 'copy_link' },
+      });
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       // Ignore clipboard failures
@@ -313,7 +331,15 @@ export const CampaignDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                   <button
                     key={amt}
                     type="button"
-                    onClick={() => goToDonate(navigate, { campaignId: campaign.id, amountRupees: amt })}
+                    onClick={() => {
+                      trackAnalyticsEvent('campaign_donate_click', {
+                        campaignId: campaign.id,
+                        campaignSlug: campaign.slug,
+                        donationAmountInr: amt,
+                        metadata: { selection_source: 'detail_quick_tier', preset_vs_custom: 'preset' },
+                      });
+                      goToDonate(navigate, { campaignId: campaign.id, amountRupees: amt });
+                    }}
                     className="py-2.5 min-h-[44px] rounded-xl border border-[#DCE6DF] bg-[#F4F8F5] text-sm font-mono font-semibold text-[#17241E] hover:bg-[#145C43] hover:text-white hover:border-[#145C43] active:scale-[0.98] transition-all tabular-nums cursor-pointer"
                   >
                     ₹{amt.toLocaleString('en-IN')}
@@ -325,6 +351,11 @@ export const CampaignDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 href="/donate"
                 onClick={(e) => {
                   e.preventDefault();
+                  trackAnalyticsEvent('campaign_donate_click', {
+                    campaignId: campaign.id,
+                    campaignSlug: campaign.slug,
+                    metadata: { selection_source: 'detail_primary_cta' },
+                  });
                   goToDonate(navigate, { campaignId: campaign.id });
                 }}
                 className="btn-primary w-full !min-h-[48px] text-base sm:text-sm"
@@ -343,6 +374,13 @@ export const CampaignDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                     href={whatsappShareUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackAnalyticsEvent('campaign_share_click', {
+                        campaignId: campaign.id,
+                        campaignSlug: campaign.slug,
+                        metadata: { share_channel: 'whatsapp' },
+                      })
+                    }
                     className="px-3 py-2 min-h-[38px] inline-flex items-center rounded-lg border border-[#DCE6DF] bg-white hover:border-[#145C43] text-[#145C43] font-semibold"
                   >
                     WhatsApp
